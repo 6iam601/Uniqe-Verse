@@ -99,7 +99,6 @@
       </div>
 
       <div class="flex items-center space-x-3.5 sm:space-x-5">
-        <!-- Customer Notification Bell -->
         <button onclick="openNoticesModal()" class="relative text-charcoal hover:text-accentGold transition" title="Store Announcements & Offers">
           <i data-lucide="bell" class="w-5 h-5"></i>
           <span id="notice-badge" class="hidden absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
@@ -149,12 +148,9 @@
     <!-- Dynamic Category Filter, Price Sort & Search Bar -->
     <section id="catalog-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-stoneLine pb-5">
-        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-1">
-          <!-- Dynamically populated -->
-        </div>
+        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <!-- Price Sort Filter -->
           <select id="sort-select" onchange="renderProducts()" class="bg-ivory border border-stoneLine px-3 py-1.5 text-xs uppercase tracking-wider text-charcoal focus:outline-none focus:border-charcoal">
             <option value="newest">Sort: Featured</option>
             <option value="price_asc">Price: Low to High</option>
@@ -188,7 +184,6 @@
         <h2 class="font-editorial text-3xl font-semibold text-charcoal mt-0.5">Store &amp; Order Operations</h2>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <!-- Quick Maintenance Switch in Top Bar for Super Admin -->
         <button id="quick-maint-btn" onclick="toggleMaintenanceMode()" class="super-only border border-stoneLine px-3.5 py-2 text-xs uppercase tracking-wider font-semibold flex items-center gap-2 hover:border-charcoal transition">
           <span id="maint-dot" class="w-2 h-2 rounded-full bg-oliveBadge"></span>
           <span id="maint-btn-text">Site Live</span>
@@ -202,10 +197,10 @@
       </div>
     </div>
 
-    <!-- Stats Cards -->
+    <!-- Stats Cards (Dynamically reflects selected Date Range!) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
       <div class="bg-sand/70 border border-stoneLine p-4">
-        <p class="text-xs uppercase tracking-wider text-mutedInk">Confirmed Order Value</p>
+        <p id="stat-revenue-label" class="text-xs uppercase tracking-wider text-mutedInk">Confirmed Order Value</p>
         <p id="stat-revenue" class="font-editorial text-2xl sm:text-3xl font-bold text-charcoal mt-1">৳0</p>
       </div>
       <div class="bg-sand/70 border border-stoneLine p-4">
@@ -228,7 +223,7 @@
         Orders Management
       </button>
       <button onclick="switchAdminTab('products')" id="tab-btn-products" class="admin-tab-btn pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 border-transparent text-mutedInk hover:text-charcoal whitespace-nowrap">
-        Products &amp; Size Stock
+        Products &amp; Multi-Photo
       </button>
       <button onclick="switchAdminTab('notices')" id="tab-btn-notices" class="admin-tab-btn super-only pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 border-transparent text-mutedInk hover:text-charcoal whitespace-nowrap">
         Store Notices (Bell)
@@ -240,23 +235,46 @@
         Moderators
       </button>
       <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="admin-tab-btn super-only pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 border-transparent text-mutedInk hover:text-charcoal whitespace-nowrap">
-        Settings, Offers &amp; Pixel
+        Settings, ImgBB &amp; Social
       </button>
     </div>
 
-    <!-- TAB 1: ORDERS MANAGEMENT -->
+    <!-- TAB 1: ORDERS MANAGEMENT (Strict TrxID Lock on Delete + Dedicated Unlock TrxID Action) -->
     <div id="admin-tab-orders" class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
-        <p class="text-xs text-mutedInk">Zero-advance COD orders confirm automatically. Advance orders verify via SMS webhook and deduct overpayments from COD balance.</p>
-        <select id="admin-order-filter" onchange="renderAdminOrders()" class="bg-ivory border border-stoneLine px-3 py-1.5 text-xs uppercase tracking-wider">
-          <option value="All">All Orders</option>
-          <option value="Confirmed">Confirmed</option>
-          <option value="Pending Verification">Pending Verification</option>
-          <option value="Shipped">Shipped</option>
-          <option value="Delivered">Delivered</option>
-          <option value="Cancelled">Cancelled</option>
-        </select>
+      <div class="bg-sand/50 border border-stoneLine p-3.5 flex flex-wrap items-end justify-between gap-3">
+        <div class="flex flex-wrap items-end gap-2.5">
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-mutedInk mb-1">From Date</label>
+            <input type="date" id="order-date-from" onchange="onOrderFilterChange()"
+              class="bg-ivory border border-stoneLine px-2.5 py-1.5 text-xs focus:outline-none focus:border-charcoal" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-mutedInk mb-1">To Date</label>
+            <input type="date" id="order-date-to" onchange="onOrderFilterChange()"
+              class="bg-ivory border border-stoneLine px-2.5 py-1.5 text-xs focus:outline-none focus:border-charcoal" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-mutedInk mb-1">Status</label>
+            <select id="admin-order-filter" onchange="onOrderFilterChange()" class="bg-ivory border border-stoneLine px-3 py-1.5 text-xs uppercase tracking-wider">
+              <option value="All">All Orders</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Pending Verification">Pending Verification</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <button type="button" onclick="resetOrderFilters()" class="border border-stoneLine bg-ivory px-3 py-1.5 text-xs uppercase tracking-wider text-mutedInk hover:text-charcoal transition">
+            Reset Dates
+          </button>
+        </div>
+
+        <button type="button" onclick="deleteFilteredOrdersByDate()" class="bg-red-700 text-white px-3.5 py-1.5 text-xs uppercase tracking-wider font-medium hover:bg-red-800 transition flex items-center gap-1.5">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Delete Filtered Orders</span>
+        </button>
       </div>
+
       <div class="overflow-x-auto border border-stoneLine bg-white/60">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
@@ -264,9 +282,9 @@
               <th class="p-3">Order ID &amp; Date</th>
               <th class="p-3">Customer</th>
               <th class="p-3">Items &amp; Billing</th>
-              <th class="p-3">Payment / COD</th>
+              <th class="p-3">Payment / TrxID</th>
               <th class="p-3">Status</th>
-              <th class="p-3 text-right">Action</th>
+              <th class="p-3 text-right">Actions &amp; TrxID Control</th>
             </tr>
           </thead>
           <tbody id="admin-orders-tbody" class="divide-y divide-stoneLine">
@@ -276,7 +294,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: PRODUCTS & SIZE-WISE STOCK MANAGEMENT -->
+    <!-- TAB 2: PRODUCTS & IMGBB MULTI-PHOTO UPLOAD -->
     <div id="admin-tab-products" class="hidden space-y-6">
       <div class="bg-sand/50 border border-stoneLine p-5">
         <h3 id="product-form-title" class="font-editorial text-xl font-semibold mb-4">Add New Garment / Product</h3>
@@ -301,7 +319,7 @@
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Regular Price (৳)</label>
-              <input type="number" id="prod-regular-price" min="0" placeholder="Optional (e.g. 680)"
+              <input type="number" id="prod-regular-price" min="0" placeholder="Optional"
                 class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
             </div>
           </div>
@@ -311,11 +329,6 @@
               class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm font-mono focus:outline-none focus:border-charcoal" />
           </div>
           <div>
-            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Image URL *</label>
-            <input type="url" id="prod-image" required placeholder="https://i.ibb.co/..."
-              class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
-          </div>
-          <div>
             <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Product Payment Policy</label>
             <select id="prod-payment-policy" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal">
               <option value="default">Store Default Rule</option>
@@ -323,7 +336,36 @@
               <option value="full_payment">100% Full Advance Required</option>
             </select>
           </div>
-          <div class="flex items-end">
+
+          <!-- Multi-Photo Upload via ImgBB + Direct URL Option -->
+          <div class="sm:col-span-2 lg:col-span-3 bg-ivory border border-stoneLine p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <label class="block text-xs uppercase tracking-wider font-semibold text-charcoal">Product Photos (Multiple Images Supported) *</label>
+                <p class="text-[11px] text-mutedInk">Upload directly from device via ImgBB or paste image URLs below. First image is the main cover.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="file" id="imgbb-file-input" accept="image/*" multiple onchange="handleImgbbMultiUpload(event)" class="hidden" />
+                <button type="button" id="imgbb-upload-btn" onclick="document.getElementById('imgbb-file-input').click()"
+                  class="bg-charcoal text-ivory px-3.5 py-2 text-xs uppercase tracking-wider font-medium hover:bg-accentGold transition flex items-center gap-1.5">
+                  <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                  <span>Upload Photos (ImgBB)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <input type="url" id="manual-image-url-input" placeholder="Or paste an image URL here and click + Add URL..."
+                class="flex-grow bg-sand/40 border border-stoneLine px-3 py-1.5 text-xs focus:outline-none focus:border-charcoal" />
+              <button type="button" onclick="addManualImageUrl()" class="border border-charcoal px-3 py-1.5 text-xs uppercase tracking-wider font-medium hover:bg-charcoal hover:text-ivory transition">
+                + Add URL
+              </button>
+            </div>
+
+            <div id="product-images-preview" class="flex flex-wrap gap-3 pt-1"></div>
+          </div>
+
+          <div class="flex items-center">
             <label class="w-full flex items-center gap-2.5 cursor-pointer bg-ivory border border-stoneLine px-3.5 py-2">
               <input type="checkbox" id="prod-free-delivery" class="w-4 h-4 accent-charcoal" />
               <span class="text-xs font-medium text-charcoal">Free Delivery (৳0) on this item</span>
@@ -349,7 +391,7 @@
         <table class="w-full text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-stoneLine bg-sand/80 text-[11px] uppercase tracking-wider text-mutedInk">
-              <th class="p-3">Product</th>
+              <th class="p-3">Product &amp; Photos</th>
               <th class="p-3">Category</th>
               <th class="p-3">Price &amp; Offer</th>
               <th class="p-3">Size-Wise Stock</th>
@@ -362,36 +404,33 @@
       </div>
     </div>
 
-    <!-- TAB 3: STORE NOTICES (BELL NOTIFICATIONS) -->
+    <!-- TAB 3: STORE NOTICES -->
     <div id="admin-tab-notices" class="hidden space-y-6">
       <div class="max-w-3xl bg-sand/50 border border-stoneLine p-6 space-y-5">
         <div>
           <h3 class="font-editorial text-2xl font-semibold">Customer Notification Bell Announcements</h3>
-          <p class="text-xs text-mutedInk mt-0.5">Publish offers, free delivery alerts, or holiday schedules. Customers see a red counter badge on the top bell icon.</p>
+          <p class="text-xs text-mutedInk mt-0.5">Publish offers, free delivery alerts, or holiday schedules.</p>
         </div>
         <form onsubmit="addStoreNotice(event)" class="space-y-3 bg-ivory border border-stoneLine p-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
               <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Notice Title *</label>
               <input type="text" id="notice-title" required placeholder="e.g. Free Delivery on 2+ Items!"
-                class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+                class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Badge Tag</label>
-              <input type="text" id="notice-tag" value="Offer" placeholder="Offer / Update / Alert"
-                class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+              <input type="text" id="notice-tag" value="Offer" class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm" />
             </div>
           </div>
           <div>
             <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Message Details *</label>
-            <textarea id="notice-body" rows="2" required placeholder="Order any 2 garments together and enjoy 100% free nationwide delivery..."
-              class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal"></textarea>
+            <textarea id="notice-body" rows="2" required class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm"></textarea>
           </div>
           <button type="submit" class="bg-charcoal text-ivory px-5 py-2 text-xs uppercase tracking-widest font-medium hover:bg-accentGold transition">
             Publish Notice
           </button>
         </form>
-
         <div id="admin-notices-list" class="space-y-2.5"></div>
       </div>
     </div>
@@ -401,8 +440,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-sand/60 border border-stoneLine p-5">
           <h3 class="font-editorial text-xl font-semibold mb-1">Test Auto-Verification (SMS Simulator)</h3>
-          <p class="text-xs text-mutedInk mb-4">Simulate an incoming payment SMS to test exact, partial, or overpayment adjustment.</p>
-          <form onsubmit="simulateIncomingSms(event)" class="space-y-3">
+          <form onsubmit="simulateIncomingSms(event)" class="space-y-3 mt-3">
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Provider</label>
@@ -428,7 +466,7 @@
           <div class="bg-sand p-3 text-[11px] font-mono break-all border border-stoneLine">
             https://firestore.googleapis.com/v1/projects/uniqe-verse/databases/(default)/documents/incoming_sms
           </div>
-          <p class="text-[11px] text-mutedInk">Automatically parses TrxID and Tk amount, reconciles advance/full payments, and deducts overpayments from COD balance.</p>
+          <p class="text-[11px] text-mutedInk">Automatically parses TrxID and Tk amount, reconciles payments, and keeps used TrxIDs permanently locked even if orders are deleted unless manually unlocked.</p>
         </div>
       </div>
 
@@ -453,7 +491,7 @@
       <div class="max-w-3xl bg-sand/50 border border-stoneLine p-6 space-y-5">
         <div>
           <h3 class="font-editorial text-2xl font-semibold">Staff &amp; Moderator Access Control</h3>
-          <p class="text-xs text-mutedInk mt-0.5">Moderators can manage Orders and Products/Stock only.</p>
+          <p class="text-xs text-mutedInk mt-0.5">Moderators can manage Orders and Products only.</p>
         </div>
 
         <form onsubmit="addModerator(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-ivory border border-stoneLine p-4">
@@ -493,10 +531,10 @@
       </div>
     </div>
 
-    <!-- TAB 6: SETTINGS, FREE DELIVERY OFFERS, ADVANCE % RULES, PIXEL & MAINTENANCE -->
+    <!-- TAB 6: SETTINGS, IMGBB API, WHATSAPP/MESSENGER, PIXEL & MAINTENANCE -->
     <div id="admin-tab-settings" class="hidden space-y-8">
       <form onsubmit="saveBrandSettings(event)" class="max-w-4xl bg-sand/50 border border-stoneLine p-6 space-y-6">
-        <!-- Section A: Editable Storefront Headings & Identity -->
+        <!-- Section 1: Brand & Homepage Texts -->
         <div>
           <h3 class="font-editorial text-2xl font-semibold mb-3">1. Brand Identity &amp; Editable Homepage Texts</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -512,44 +550,63 @@
             </div>
             <div class="sm:col-span-2">
               <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Top Announcement Bar Text</label>
-              <input type="text" id="set-announcement" value="Refined Everyday Essentials • Instant Send Money Auto-Verification"
-                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+              <input type="text" id="set-announcement" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Hero Small Tagline</label>
-              <input type="text" id="set-tagline" value="Crafted for Quiet Confidence"
-                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+              <input type="text" id="set-tagline" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Hero Main Heading</label>
-              <input type="text" id="set-hero-heading" value="Refined Essentials & Modern Classic Silhouettes"
-                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+              <input type="text" id="set-hero-heading" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm" />
             </div>
             <div class="sm:col-span-2">
               <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Hero Subtitle Paragraph</label>
-              <textarea id="set-hero-subtitle" rows="2"
-                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal">Thoughtfully tailored garments in breathable natural fabrics. Click any piece to explore fabric details, size-wise availability, and instant checkout.</textarea>
+              <textarea id="set-hero-subtitle" rows="2" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm"></textarea>
             </div>
           </div>
         </div>
 
-        <!-- Section B: Delivery, Free Delivery Bundle Offer & Percentage Advance Rules -->
+        <!-- Section 2: Social Support Floating Icons (WhatsApp & Messenger) + ImgBB API Key -->
         <div class="border-t border-stoneLine pt-5">
-          <h3 class="font-editorial text-2xl font-semibold mb-3">2. Delivery Charges, Free Delivery Offers &amp; Advance % Rules</h3>
+          <h3 class="font-editorial text-2xl font-semibold mb-3">2. ImgBB Photo Upload API &amp; Customer Chat Icons</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">ImgBB API Key</label>
+              <input type="text" id="set-imgbb-key" placeholder="Paste ImgBB API Key"
+                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm font-mono focus:outline-none focus:border-charcoal" />
+              <p class="text-[11px] text-mutedInk mt-1">Get free key at <code>api.imgbb.com</code> for direct multi-photo uploads.</p>
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">WhatsApp Number (Leave blank to hide)</label>
+              <input type="text" id="set-whatsapp" placeholder="e.g. 88017XXXXXXXX"
+                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm font-mono focus:outline-none focus:border-charcoal" />
+              <p class="text-[11px] text-mutedInk mt-1">Include country code (e.g. 88017...). Shows floating icon if filled.</p>
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Messenger Link (Leave blank to hide)</label>
+              <input type="url" id="set-messenger" placeholder="e.g. https://m.me/yourpage"
+                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+              <p class="text-[11px] text-mutedInk mt-1">Full <code>m.me/...</code> URL. Shows floating icon if filled.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Delivery, Free Delivery Bundle Offer & Percentage Advance Rules -->
+        <div class="border-t border-stoneLine pt-5">
+          <h3 class="font-editorial text-2xl font-semibold mb-3">3. Delivery Charges, Free Delivery Offers &amp; Advance % Rules</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Inside Dhaka Delivery (৳)</label>
-              <input type="number" id="set-del-dhaka" value="60" min="0"
-                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+              <input type="number" id="set-del-dhaka" value="60" min="0" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Outside Dhaka Delivery (৳)</label>
-              <input type="number" id="set-del-outside" value="120" min="0"
-                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+              <input type="number" id="set-del-outside" value="120" min="0" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Default Advance Policy</label>
-              <select id="set-advance-mode" onchange="toggleAdvanceValueInput()" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal">
+              <select id="set-advance-mode" onchange="toggleAdvanceValueInput()" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm">
                 <option value="delivery_only">Delivery Charge Only (৳0 if Free Delivery)</option>
                 <option value="zero_advance">৳0 Advance (100% Cash on Delivery)</option>
                 <option value="percentage">Percentage (%) of Total Bill</option>
@@ -559,44 +616,37 @@
             </div>
             <div id="advance-value-wrapper" class="hidden">
               <label id="advance-value-label" class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Advance Percentage (%)</label>
-              <input type="number" id="set-advance-value" min="0" max="100000" value="30"
-                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+              <input type="number" id="set-advance-value" min="0" max="100000" value="30" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm" />
             </div>
 
-            <!-- Auto Free Delivery Bundle Offer -->
             <div class="sm:col-span-2 lg:col-span-3 bg-ivory border border-stoneLine p-4 space-y-3">
               <p class="text-xs uppercase tracking-wider font-semibold text-charcoal">Auto Free Delivery Offer (Bundle / Cart Threshold)</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Min Items for Free Delivery (0 = Off)</label>
-                  <input type="number" id="set-free-del-qty" min="0" value="0" placeholder="e.g. 2 or 4"
-                    class="w-full bg-sand/40 border border-stoneLine px-3 py-1.5 text-sm" />
+                  <input type="number" id="set-free-del-qty" min="0" value="0" class="w-full bg-sand/40 border border-stoneLine px-3 py-1.5 text-sm" />
                 </div>
                 <div>
                   <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Min Order Amount ৳ (0 = Off)</label>
-                  <input type="number" id="set-free-del-min-amt" min="0" value="0" placeholder="e.g. 2000"
-                    class="w-full bg-sand/40 border border-stoneLine px-3 py-1.5 text-sm" />
+                  <input type="number" id="set-free-del-min-amt" min="0" value="0" class="w-full bg-sand/40 border border-stoneLine px-3 py-1.5 text-sm" />
                 </div>
                 <div>
                   <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Offer Advance % (0% = No Pay Needed)</label>
-                  <input type="number" id="set-offer-advance-pct" min="0" max="100" value="0" placeholder="e.g. 0, 30, 35"
-                    class="w-full bg-sand/40 border border-stoneLine px-3 py-1.5 text-sm" />
+                  <input type="number" id="set-offer-advance-pct" min="0" max="100" value="0" class="w-full bg-sand/40 border border-stoneLine px-3 py-1.5 text-sm" />
                 </div>
               </div>
-              <p class="text-[11px] text-mutedInk">When a customer qualifies for this Free Delivery Offer, delivery becomes ৳0 and the Offer Advance % applies (set 0% for zero-payment direct COD orders).</p>
             </div>
           </div>
         </div>
 
-        <!-- Section C: Meta Pixel & Maintenance Switch -->
+        <!-- Section 4: Meta Pixel & Maintenance Switch -->
         <div class="border-t border-stoneLine pt-5">
-          <h3 class="font-editorial text-2xl font-semibold mb-3">3. Meta Pixel Integration &amp; Maintenance Mode</h3>
+          <h3 class="font-editorial text-2xl font-semibold mb-3">4. Meta Pixel Integration &amp; Maintenance Mode</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Meta (Facebook) Pixel ID</label>
               <input type="text" id="set-pixel-id" placeholder="e.g. 123456789012345"
-                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm font-mono focus:outline-none focus:border-charcoal" />
-              <p class="text-[11px] text-mutedInk mt-1">Automatically tracks PageView, AddToCart, InitiateCheckout &amp; Purchase.</p>
+                class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm font-mono" />
             </div>
             <div class="flex items-center">
               <label class="w-full flex items-center justify-between cursor-pointer bg-ivory border border-stoneLine p-3.5">
@@ -618,25 +668,22 @@
       <!-- Flexible Multi-Account Payment Methods Manager -->
       <div class="max-w-4xl bg-sand/50 border border-stoneLine p-6 space-y-5">
         <div>
-          <h3 class="font-editorial text-2xl font-semibold">4. Flexible Payment Accounts (Multi-Number Support)</h3>
+          <h3 class="font-editorial text-2xl font-semibold">5. Flexible Payment Accounts (Multi-Number Support)</h3>
           <p class="text-xs text-mutedInk mt-0.5">Add unlimited payment methods or multiple numbers under the same method.</p>
         </div>
 
         <form onsubmit="addPaymentAccount(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-ivory border border-stoneLine p-4">
           <div>
             <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Method Name *</label>
-            <input type="text" id="new-pay-method" required placeholder="e.g. bKash, Nagad, Tap"
-              class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm" />
+            <input type="text" id="new-pay-method" required placeholder="e.g. bKash, Nagad, Tap" class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Account Label</label>
-            <input type="text" id="new-pay-label" placeholder="e.g. Personal 1 / Agent"
-              class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm" />
+            <input type="text" id="new-pay-label" placeholder="e.g. Personal 1 / Agent" class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Account Number *</label>
-            <input type="text" id="new-pay-number" required placeholder="01XXXXXXXXX"
-              class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm font-mono" />
+            <input type="text" id="new-pay-number" required placeholder="01XXXXXXXXX" class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm font-mono" />
           </div>
           <div class="flex items-end">
             <button type="submit" class="w-full bg-charcoal text-ivory py-2 px-4 text-xs uppercase tracking-widest font-medium hover:bg-accentGold transition">
@@ -663,7 +710,7 @@
     </div>
   </section>
 
-  <!-- Minimalist Footer with Developer Credit -->
+  <!-- Minimalist Footer -->
   <footer class="border-t border-stoneLine bg-sand/40 mt-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-mutedInk">
       <div class="font-editorial text-lg tracking-[0.15em] text-charcoal uppercase" id="footer-brand-name">UNIQUE VERSE</div>
@@ -678,7 +725,19 @@
     </div>
   </footer>
 
-  <!-- ==================== STORE NOTICES (BELL) MODAL ==================== -->
+  <!-- ==================== FLOATING WHATSAPP & MESSENGER BUTTONS ==================== -->
+  <div id="floating-chat-widgets" class="fixed bottom-5 right-5 z-40 flex flex-col gap-3">
+    <a id="floating-messenger-btn" href="#" target="_blank" rel="noopener noreferrer" title="Chat on Messenger"
+      class="hidden w-12 h-12 rounded-full bg-[#0084FF] text-white shadow-lg flex items-center justify-center hover:scale-110 transition">
+      <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm5.89 7.46l-2.93 4.65c-.47.74-1.47.92-2.17.4l-2.33-1.75a.6.6 0 00-.72 0l-3.15 2.39c-.42.32-.97-.18-.69-.63l2.93-4.65c.47-.74 1.47-.92 2.17-.4l2.33 1.75c.21.16.51.16.72 0l3.15-2.39c.42-.32.97.18.69.63z"/></svg>
+    </a>
+    <a id="floating-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp"
+      class="hidden w-12 h-12 rounded-full bg-[#25D366] text-white shadow-lg flex items-center justify-center hover:scale-110 transition">
+      <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.25-4.81-4.18-4.96-4.38-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.15.12.32.02.51-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.08.12.08.69-.16 1.37z"/></svg>
+    </a>
+  </div>
+
+  <!-- ==================== STORE NOTICES MODAL ==================== -->
   <div id="notices-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div onclick="document.getElementById('notices-modal').classList.add('hidden')" class="min-h-screen px-4 py-8 flex items-center justify-center bg-charcoal/50 backdrop-blur-[1px]">
       <div onclick="event.stopPropagation()" class="bg-ivory border border-stoneLine w-full max-w-md p-6 sm:p-7 relative shadow-2xl fade-in">
@@ -707,17 +766,21 @@
     </div>
   </div>
 
-  <!-- ==================== PRODUCT DETAILS MODAL ==================== -->
+  <!-- ==================== PRODUCT DETAILS MODAL (MULTI-IMAGE GALLERY) ==================== -->
   <div id="product-detail-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div onclick="closeProductDetailModal()" class="min-h-screen px-4 py-8 flex items-center justify-center bg-charcoal/55 backdrop-blur-[1px]">
       <div onclick="event.stopPropagation()" class="bg-ivory border border-stoneLine w-full max-w-3xl relative shadow-2xl fade-in overflow-hidden">
-        <button onclick="closeProductDetailModal()" class="absolute right-4 top-4 z-10 w-8 h-8 bg-ivory/90 border border-stoneLine flex items-center justify-center text-charcoal hover:bg-charcoal hover:text-ivory transition">
+        <button onclick="closeProductDetailModal()" class="absolute right-4 top-4 z-20 w-8 h-8 bg-ivory/90 border border-stoneLine flex items-center justify-center text-charcoal hover:bg-charcoal hover:text-ivory transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
         <div class="grid grid-cols-1 md:grid-cols-2">
-          <div class="relative aspect-[3/4] md:aspect-auto md:h-full bg-sand border-b md:border-b-0 md:border-r border-stoneLine">
-            <img id="detail-img" src="" alt="" class="w-full h-full object-cover" />
-            <span id="detail-discount-circle" class="hidden absolute top-4 left-4 w-12 h-12 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase leading-tight flex items-center justify-center text-center shadow-md"></span>
+          <div class="flex flex-col bg-sand border-b md:border-b-0 md:border-r border-stoneLine">
+            <div class="relative aspect-[3/4] flex-grow overflow-hidden">
+              <img id="detail-img" src="" alt="" class="w-full h-full object-cover" />
+              <span id="detail-discount-circle" class="hidden absolute top-4 left-4 w-12 h-12 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase leading-tight flex items-center justify-center text-center shadow-md"></span>
+            </div>
+            <!-- Multi-Photo Thumbnail Switcher -->
+            <div id="detail-thumbnails" class="hidden p-2.5 bg-ivory border-t border-stoneLine flex gap-2 overflow-x-auto"></div>
           </div>
           <div class="p-6 sm:p-8 flex flex-col justify-between space-y-6">
             <div>
@@ -781,7 +844,7 @@
     </div>
   </div>
 
-  <!-- ==================== CHECKOUT & SMART ZERO-ADVANCE / ADVANCE MODAL ==================== -->
+  <!-- ==================== CHECKOUT MODAL ==================== -->
   <div id="checkout-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div class="min-h-screen px-4 py-8 flex items-center justify-center bg-charcoal/50 backdrop-blur-[1px]">
       <div class="bg-ivory border border-stoneLine w-full max-w-2xl p-6 sm:p-8 relative shadow-2xl fade-in">
@@ -815,7 +878,6 @@
             </div>
           </div>
 
-          <!-- Highlighted Payment Summary Card -->
           <div class="bg-charcoal text-ivory p-4 sm:p-5 space-y-2.5">
             <div class="flex justify-between text-xs text-ivory/75">
               <span>Product Subtotal + Delivery (<span id="checkout-shipping-label">৳60</span>)</span>
@@ -834,7 +896,6 @@
             </div>
           </div>
 
-          <!-- Send Money Box (Automatically HIDDEN when Required Advance is ৳0!) -->
           <div id="checkout-send-money-section" class="bg-sand/80 border border-stoneLine p-4 sm:p-5 space-y-4">
             <p class="text-xs uppercase tracking-wider font-semibold text-charcoal">Select Payment Account &amp; Send Money</p>
             <div id="checkout-payment-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
@@ -916,7 +977,7 @@
   </div>
 
   <!-- Subtle Floating Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-charcoal text-ivory px-5 py-3 text-xs tracking-wide shadow-xl border border-stoneLine/20"></div>
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden bg-charcoal text-ivory px-5 py-3 text-xs tracking-wide shadow-xl border border-stoneLine/20"></div>
 
   <!-- ==================== FIREBASE & APPLICATION LOGIC ==================== -->
   <script type="module">
@@ -944,6 +1005,7 @@
     let products = [];
     let orders = [];
     let smsLogs = [];
+    let lockedTrxIds = []; // Permanent TrxID Lock registry (survives order deletion!)
     let moderators = [];
     let notices = [];
     let cart = JSON.parse(localStorage.getItem('uv_cart') || '[]');
@@ -953,6 +1015,7 @@
     let activeDetailSize = 'M';
     let selectedPaymentAccount = null;
     let loadedPixelId = null;
+    let editingProductImages = [];
 
     let brandSettings = {
       brandName: 'UNIQUE VERSE',
@@ -961,6 +1024,9 @@
       heroHeading: 'Refined Essentials & Modern Classic Silhouettes',
       heroSubtitle: 'Thoughtfully tailored garments in breathable natural fabrics. Click any piece to explore fabric details, size-wise availability, and instant checkout.',
       logoUrl: '',
+      imgbbApiKey: '',
+      whatsappNumber: '',
+      messengerUrl: '',
       delDhaka: 60,
       delOutside: 120,
       advanceMode: 'delivery_only',
@@ -1034,7 +1100,13 @@
       document.getElementById('custom-dialog-modal').classList.add('hidden');
     };
 
-    // ==================== 3. SIZE-WISE STOCK & DISCOUNT HELPERS ====================
+    // ==================== 3. HELPERS (IMAGES, SIZES, DISCOUNTS) ====================
+    function getProductImages(prod) {
+      if (Array.isArray(prod?.images) && prod.images.length > 0) return prod.images;
+      if (prod?.image) return [prod.image];
+      return ['https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80'];
+    }
+
     function getProductSizeMap(prod) {
       if (prod && prod.sizeStock && typeof prod.sizeStock === 'object' && Object.keys(prod.sizeStock).length > 0) {
         return prod.sizeStock;
@@ -1100,12 +1172,30 @@
         logoImg.classList.add('hidden');
       }
 
-      // Maintenance Screen Handling (Hide overlay if Staff/Admin is logged in and viewing Admin Dashboard)
+      // Floating WhatsApp & Messenger Icons Visibility
+      const waBtn = document.getElementById('floating-whatsapp-btn');
+      const waRaw = (brandSettings.whatsappNumber || '').replace(/\D/g, '');
+      if (waRaw) {
+        waBtn.href = `https://wa.me/${waRaw}`;
+        waBtn.classList.remove('hidden');
+      } else {
+        waBtn.classList.add('hidden');
+      }
+
+      const msgBtn = document.getElementById('floating-messenger-btn');
+      const msgRaw = (brandSettings.messengerUrl || '').trim();
+      if (msgRaw) {
+        msgBtn.href = msgRaw.startsWith('http') ? msgRaw : `https://${msgRaw}`;
+        msgBtn.classList.remove('hidden');
+      } else {
+        msgBtn.classList.add('hidden');
+      }
+
+      // Maintenance Screen Handling
       const isMaint = Boolean(brandSettings.maintenanceMode);
       const inAdminView = !document.getElementById('admin-view').classList.contains('hidden');
       document.getElementById('maintenance-screen').classList.toggle('hidden', !isMaint || (Boolean(staffSession) && inAdminView));
 
-      // Top bar quick maintenance indicator
       document.getElementById('maint-dot').className = `w-2 h-2 rounded-full ${isMaint ? 'bg-red-600 animate-ping' : 'bg-oliveBadge'}`;
       document.getElementById('maint-btn-text').textContent = isMaint ? 'Maintenance ON' : 'Site Live';
 
@@ -1116,6 +1206,9 @@
       document.getElementById('set-tagline').value = brandSettings.tagline || '';
       document.getElementById('set-hero-heading').value = brandSettings.heroHeading || '';
       document.getElementById('set-hero-subtitle').value = brandSettings.heroSubtitle || '';
+      document.getElementById('set-imgbb-key').value = brandSettings.imgbbApiKey || '';
+      document.getElementById('set-whatsapp').value = brandSettings.whatsappNumber || '';
+      document.getElementById('set-messenger').value = brandSettings.messengerUrl || '';
       document.getElementById('set-del-dhaka').value = brandSettings.delDhaka ?? 60;
       document.getElementById('set-del-outside').value = brandSettings.delOutside ?? 120;
       document.getElementById('set-advance-mode').value = brandSettings.advanceMode || 'delivery_only';
@@ -1180,6 +1273,7 @@
           paymentPolicy: 'default',
           freeDelivery: false,
           image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80',
+          images: ['https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80'],
           desc: 'Crafted from 100% breathable organic Oxford cotton with a soft matte finish.'
         },
         {
@@ -1191,29 +1285,8 @@
           paymentPolicy: 'default',
           freeDelivery: true,
           image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80',
+          images: ['https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80'],
           desc: 'Minimalist concealed placket detailing in a lightweight handloom cotton-linen weave.'
-        },
-        {
-          title: 'Heavyweight Supima Crew Tee',
-          category: 'T-Shirts',
-          price: 850,
-          regularPrice: 990,
-          sizeStock: { S: 12, M: 15, L: 10, XL: 5 },
-          paymentPolicy: 'zero_advance',
-          freeDelivery: false,
-          image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80',
-          desc: '220 GSM combed long-staple cotton jersey with a structured ribbed neckline.'
-        },
-        {
-          title: 'Sandstone Pleated Chino Trouser',
-          category: 'Trousers',
-          price: 1890,
-          regularPrice: 0,
-          sizeStock: { '30': 5, '32': 8, '34': 6, '36': 3 },
-          paymentPolicy: 'default',
-          freeDelivery: false,
-          image: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=800&q=80',
-          desc: 'Classic tapered silhouette crafted from high-density stretch cotton twill.'
         }
       ];
       for (const item of starters) {
@@ -1235,7 +1308,14 @@
         .map(d => ({ id: d.id, ...d.data() }))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       renderSmsLogs();
+      renderAdminOrders();
       runAutoReconciliation();
+    });
+
+    // Permanent Locked TrxID Registry (So deleting orders NEVER unlocks TrxIDs)
+    onSnapshot(collection(db, 'locked_trxids'), (snapshot) => {
+      lockedTrxIds = snapshot.docs.map(d => d.id.toUpperCase());
+      renderAdminOrders();
     });
 
     onSnapshot(collection(db, 'moderators'), (snapshot) => {
@@ -1276,7 +1356,12 @@
 
     async function runAutoReconciliation() {
       if (!orders.length || !smsLogs.length) return;
-      const pendingOrders = orders.filter(o => o.status === 'Pending Verification' && o.trxId && o.trxId !== 'COD-ZERO-ADVANCE');
+      const pendingOrders = orders.filter(o =>
+        o.status === 'Pending Verification' &&
+        o.trxId &&
+        o.trxId !== 'COD-ZERO-ADVANCE' &&
+        !o.trxUnlocked
+      );
 
       for (const order of pendingOrders) {
         const orderTrx = order.trxId.trim().toUpperCase();
@@ -1307,6 +1392,11 @@
                 used: true,
                 matchedOrderId: order.orderCode || order.id
               });
+              await setDoc(doc(db, 'locked_trxids', orderTrx), {
+                trxId: orderTrx,
+                orderCode: order.orderCode || order.id,
+                lockedAt: Date.now()
+              });
               showToast(`Order ${order.orderCode} Auto-Confirmed (Paid ৳${paidAmt}, COD Due ৳${newCodDue})`);
             } catch (err) {
               console.error('Auto-reconcile error:', err);
@@ -1322,16 +1412,108 @@
       }
     }
 
-    // ==================== 6. DYNAMIC CATEGORIES, SORTING & STOREFRONT ====================
+    // ==================== 6. IMGBB MULTI-PHOTO UPLOAD & PREVIEW ====================
+    function renderEditingProductImages() {
+      const container = document.getElementById('product-images-preview');
+      if (!editingProductImages.length) {
+        container.innerHTML = `<p class="text-[11px] text-mutedInk">No photos added yet.</p>`;
+        return;
+      }
+      container.innerHTML = editingProductImages.map((url, idx) => `
+        <div class="relative w-20 h-24 border border-stoneLine bg-sand group overflow-hidden">
+          <img src="${url}" class="w-full h-full object-cover" />
+          ${idx === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-charcoal/85 text-ivory text-[9px] text-center py-0.5 uppercase tracking-wider">Cover</span>` : ''}
+          <button type="button" onclick="removeEditingImage(${idx})" title="Remove photo"
+            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white text-xs flex items-center justify-center opacity-90 hover:opacity-100">
+            ×
+          </button>
+          ${idx > 0 ? `<button type="button" onclick="makeCoverImage(${idx})" title="Set as Cover"
+            class="absolute top-1 left-1 px-1 rounded bg-ivory/90 text-charcoal text-[9px] font-bold border border-stoneLine">
+            ★
+          </button>` : ''}
+        </div>
+      `).join('');
+    }
+    renderEditingProductImages();
+
+    window.removeEditingImage = (idx) => {
+      editingProductImages.splice(idx, 1);
+      renderEditingProductImages();
+    };
+
+    window.makeCoverImage = (idx) => {
+      const [picked] = editingProductImages.splice(idx, 1);
+      editingProductImages.unshift(picked);
+      renderEditingProductImages();
+    };
+
+    window.addManualImageUrl = () => {
+      const input = document.getElementById('manual-image-url-input');
+      const url = input.value.trim();
+      if (!url) return;
+      editingProductImages.push(url);
+      input.value = '';
+      renderEditingProductImages();
+    };
+
+    window.handleImgbbMultiUpload = async (event) => {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      const apiKey = (brandSettings.imgbbApiKey || '').trim();
+      if (!apiKey) {
+        showCustomDialog({
+          type: 'warning',
+          eyebrow: 'ImgBB API Key Missing',
+          title: 'Configure ImgBB First',
+          htmlBody: `<p>Please go to <strong>Settings, ImgBB &amp; Social</strong> tab, enter your <strong>ImgBB API Key</strong>, and save settings before uploading files directly.</p>`
+        });
+        event.target.value = '';
+        return;
+      }
+
+      const btn = document.getElementById('imgbb-upload-btn');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+
+      let uploadedCount = 0;
+      for (let i = 0; i < files.length; i++) {
+        btn.innerHTML = `<span>Uploading ${i + 1}/${files.length}...</span>`;
+        try {
+          const formData = new FormData();
+          formData.append('image', files[i]);
+          const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            body: formData
+          });
+          const data = await res.json();
+          if (data && data.success && data.data?.url) {
+            editingProductImages.push(data.data.url);
+            uploadedCount++;
+            renderEditingProductImages();
+          } else {
+            showToast(`Failed uploading ${files[i].name}: ${data?.error?.message || 'API Error'}`);
+          }
+        } catch (err) {
+          showToast(`Upload error: ${err.message}`);
+        }
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+      lucide.createIcons();
+      event.target.value = '';
+      if (uploadedCount > 0) showToast(`Uploaded ${uploadedCount} photo(s) to ImgBB!`);
+    };
+
+    // ==================== 7. DYNAMIC CATEGORIES, SORTING & STOREFRONT ====================
     function renderDynamicCategories() {
       const defaults = ['Shirts', 'Panjabi', 'T-Shirts', 'Trousers', 'Accessories'];
       const productCats = products.map(p => (p.category || '').trim()).filter(Boolean);
       const uniqueCats = Array.from(new Set([...defaults, ...productCats]));
 
       const datalist = document.getElementById('category-datalist');
-      if (datalist) {
-        datalist.innerHTML = uniqueCats.map(c => `<option value="${c}">`).join('');
-      }
+      if (datalist) datalist.innerHTML = uniqueCats.map(c => `<option value="${c}">`).join('');
 
       const filterBar = document.getElementById('category-filters');
       const allCats = ['All', ...uniqueCats];
@@ -1369,16 +1551,10 @@
         return matchCat && matchText;
       });
 
-      // Apply Price & Discount Sorting
-      if (sortBy === 'price_asc') {
-        filtered.sort((a, b) => Number(a.price) - Number(b.price));
-      } else if (sortBy === 'price_desc') {
-        filtered.sort((a, b) => Number(b.price) - Number(a.price));
-      } else if (sortBy === 'discount') {
-        filtered.sort((a, b) => getDiscountPercent(b) - getDiscountPercent(a));
-      } else {
-        filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      }
+      if (sortBy === 'price_asc') filtered.sort((a, b) => Number(a.price) - Number(b.price));
+      else if (sortBy === 'price_desc') filtered.sort((a, b) => Number(b.price) - Number(a.price));
+      else if (sortBy === 'discount') filtered.sort((a, b) => getDiscountPercent(b) - getDiscountPercent(a));
+      else filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full py-16 text-center text-mutedInk text-sm">No garments found matching your selection.</div>`;
@@ -1386,6 +1562,7 @@
       }
 
       grid.innerHTML = filtered.map(p => {
+        const imgs = getProductImages(p);
         const sizeMap = getProductSizeMap(p);
         const totalStock = getTotalProductStock(p);
         const outOfStock = totalStock <= 0;
@@ -1395,10 +1572,9 @@
         return `
           <div class="group flex flex-col">
             <div onclick="openProductDetailModal('${p.id}')" class="cursor-pointer relative aspect-[3/4] bg-sand overflow-hidden border border-stoneLine/70">
-              <img src="${p.image}" alt="${p.title}" loading="lazy"
+              <img src="${imgs[0]}" alt="${p.title}" loading="lazy"
                 class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500 ${outOfStock ? 'opacity-50 grayscale' : ''}" />
 
-              <!-- Red Circular Discount Badge -->
               ${discountPct > 0 && !outOfStock
                 ? `<div class="absolute top-2.5 right-2.5 w-11 h-11 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase leading-tight flex items-center justify-center text-center shadow-md z-10">
                     ${discountPct}%<br/>OFF
@@ -1416,9 +1592,10 @@
                 : ''
               }
 
-              <span class="absolute bottom-2.5 right-2.5 bg-ivory/95 text-charcoal text-[10px] uppercase tracking-wider px-2.5 py-1 border border-stoneLine opacity-0 group-hover:opacity-100 transition">
-                View Details
-              </span>
+              ${imgs.length > 1
+                ? `<span class="absolute bottom-2.5 right-2.5 bg-ivory/95 text-charcoal text-[10px] uppercase tracking-wider px-2 py-0.5 border border-stoneLine">${imgs.length} Photos</span>`
+                : ''
+              }
             </div>
             <div class="pt-3 flex-grow flex flex-col justify-between">
               <div onclick="openProductDetailModal('${p.id}')" class="cursor-pointer">
@@ -1451,18 +1628,32 @@
       }).join('');
     };
 
-    // ==================== 7. PRODUCT DETAILS MODAL ====================
+    // ==================== 8. PRODUCT DETAILS MODAL (MULTI-PHOTO GALLERY) ====================
     window.openProductDetailModal = (productId) => {
       const prod = products.find(p => p.id === productId);
       if (!prod) return;
       activeDetailProduct = prod;
 
+      const imgs = getProductImages(prod);
       const sizeMap = getProductSizeMap(prod);
       const availableEntry = Object.entries(sizeMap).find(([, q]) => q > 0);
       activeDetailSize = availableEntry ? availableEntry[0] : Object.keys(sizeMap)[0] || 'M';
       const discountPct = getDiscountPercent(prod);
 
-      document.getElementById('detail-img').src = prod.image;
+      document.getElementById('detail-img').src = imgs[0];
+      const thumbsWrap = document.getElementById('detail-thumbnails');
+      if (imgs.length > 1) {
+        thumbsWrap.classList.remove('hidden');
+        thumbsWrap.innerHTML = imgs.map((url, idx) => `
+          <button type="button" onclick="switchDetailMainImage('${url}', this)"
+            class="detail-thumb-btn w-14 h-16 shrink-0 border-2 overflow-hidden transition ${idx === 0 ? 'border-charcoal' : 'border-transparent opacity-70 hover:opacity-100'}">
+            <img src="${url}" class="w-full h-full object-cover" />
+          </button>
+        `).join('');
+      } else {
+        thumbsWrap.classList.add('hidden');
+      }
+
       document.getElementById('detail-category').textContent = prod.category;
       document.getElementById('detail-title').textContent = prod.title;
       document.getElementById('detail-price').textContent = `৳${Number(prod.price).toLocaleString()}`;
@@ -1490,6 +1681,18 @@
       updateDetailStockAndButtons();
       renderDetailSizeButtons(sizeMap);
       document.getElementById('product-detail-modal').classList.remove('hidden');
+    };
+
+    window.switchDetailMainImage = (url, btnEl) => {
+      document.getElementById('detail-img').src = url;
+      document.querySelectorAll('.detail-thumb-btn').forEach(b => {
+        b.classList.remove('border-charcoal');
+        b.classList.add('border-transparent', 'opacity-70');
+      });
+      if (btnEl) {
+        btnEl.classList.add('border-charcoal');
+        btnEl.classList.remove('border-transparent', 'opacity-70');
+      }
     };
 
     function updateDetailStockAndButtons() {
@@ -1539,7 +1742,7 @@
       if (instantCheckout) openCheckoutModal();
     };
 
-    // ==================== 8. CART MANAGEMENT ====================
+    // ==================== 9. CART MANAGEMENT ====================
     window.addToCart = (productId, forcedSize = null, openDrawer = true) => {
       const prod = products.find(p => p.id === productId);
       if (!prod) return;
@@ -1570,7 +1773,7 @@
           id: prod.id,
           title: prod.title,
           price: Number(prod.price),
-          image: prod.image,
+          image: getProductImages(prod)[0],
           size: selectedSize,
           qty: 1
         });
@@ -1640,7 +1843,7 @@
       document.getElementById('cart-drawer').classList.toggle('hidden', !open);
     };
 
-    // ==================== 9. SMART CHECKOUT (ZERO ADVANCE, FREE DELIVERY OFFER & PERCENTAGE ADVANCE) ====================
+    // ==================== 10. SMART CHECKOUT ====================
     function renderCheckoutPaymentOptions() {
       const container = document.getElementById('checkout-payment-options');
       const activeAccounts = (brandSettings.paymentAccounts || []).filter(acc => acc.active);
@@ -1700,7 +1903,6 @@
       const zone = document.getElementById('cust-zone').value;
       const baseShipping = zone === 'dhaka' ? Number(brandSettings.delDhaka ?? 60) : Number(brandSettings.delOutside ?? 120);
 
-      // Check Product-Level Policies & Bundle Free Delivery Offer
       const liveCartProds = cart.map(i => products.find(p => p.id === i.id) || i);
       const anyFullPay = liveCartProds.some(p => p.paymentPolicy === 'full_payment' || p.requireFullPayment);
       const allZeroAdvance = liveCartProds.length > 0 && liveCartProds.every(p => p.paymentPolicy === 'zero_advance');
@@ -1713,7 +1915,6 @@
       const shipping = (anyFreeDelProd || qualifiedBundleOffer) ? 0 : baseShipping;
       const grandTotal = subtotal + shipping;
 
-      // Calculate Required Advance
       let requiredAdvance = 0;
       let reasonText = '';
       const mode = brandSettings.advanceMode || 'delivery_only';
@@ -1746,7 +1947,6 @@
         requiredAdvance = Math.min(grandTotal, Number(brandSettings.advanceValue || 0));
         reasonText = requiredAdvance === 0 ? '৳0 Advance — 100% COD' : `৳${requiredAdvance} booking advance required`;
       } else {
-        // 'delivery_only'
         requiredAdvance = shipping;
         reasonText = shipping === 0
           ? 'Free Delivery (৳0) — No advance payment needed!'
@@ -1761,7 +1961,6 @@
       document.getElementById('checkout-advance-reason').textContent = reasonText;
       document.getElementById('checkout-cod-due').textContent = codDue > 0 ? `৳${codDue.toLocaleString()}` : '৳0 (Fully Paid)';
 
-      // Dynamically show/hide Send Money section when Required Advance is ৳0
       const sendMoneyBox = document.getElementById('checkout-send-money-section');
       const senderInput = document.getElementById('pay-sender');
       const trxInput = document.getElementById('pay-trxid');
@@ -1828,21 +2027,23 @@
           return;
         }
 
+        // Strict Check: Active order (unless unlocked), used SMS, or permanent locked_trxids registry
         const duplicateInOrders = orders.some(o =>
-          o.trxId && o.trxId !== 'COD-ZERO-ADVANCE' && o.trxId.trim().toUpperCase() === trxId && o.status !== 'Cancelled'
+          !o.trxUnlocked && o.trxId && o.trxId !== 'COD-ZERO-ADVANCE' && o.trxId.trim().toUpperCase() === trxId
         );
         const duplicateInUsedSms = smsLogs.some(s =>
           s.used === true && parseSmsData(s).trxId === trxId
         );
+        const duplicateInLockedRegistry = lockedTrxIds.includes(trxId);
 
-        if (duplicateInOrders || duplicateInUsedSms) {
+        if (duplicateInOrders || duplicateInUsedSms || duplicateInLockedRegistry) {
           showCustomDialog({
             type: 'error',
             eyebrow: 'Duplicate Transaction ID',
             title: 'TrxID Already Used',
             htmlBody: `
-              <p>The Transaction ID <strong class="font-mono text-charcoal">${trxId}</strong> has already been claimed for a previous order.</p>
-              <p>Please send a fresh payment and enter the new TrxID to place your order.</p>
+              <p>The Transaction ID <strong class="font-mono text-charcoal">${trxId}</strong> has already been used and is locked.</p>
+              <p>Please check your SMS for the correct TrxID or contact store support if you need assistance.</p>
             `
           });
           return;
@@ -1897,6 +2098,7 @@
         paidToNumber,
         senderNumber,
         trxId,
+        trxUnlocked: false,
         status: initialStatus,
         verifiedBy,
         createdAt: Date.now()
@@ -1904,6 +2106,16 @@
 
       try {
         await addDoc(collection(db, 'orders'), orderPayload);
+
+        // Permanently record TrxID in locked_trxids so deleting orders never unlocks it
+        if (!isZeroAdvance && trxId !== 'COD-ZERO-ADVANCE') {
+          await setDoc(doc(db, 'locked_trxids', trxId), {
+            trxId,
+            orderCode,
+            lockedAt: Date.now()
+          });
+        }
+
         if (matchedSms && initialStatus === 'Confirmed') {
           await updateDoc(doc(db, 'incoming_sms', matchedSms.id), {
             used: true,
@@ -1998,7 +2210,7 @@
       }
     };
 
-    // ==================== 10. CUSTOMER NOTICES (BELL) ====================
+    // ==================== 11. CUSTOMER NOTICES & ORDER TRACKING ====================
     function renderNoticesUI() {
       const badge = document.getElementById('notice-badge');
       const custList = document.getElementById('customer-notices-list');
@@ -2042,9 +2254,7 @@
       }
     }
 
-    window.openNoticesModal = () => {
-      document.getElementById('notices-modal').classList.remove('hidden');
-    };
+    window.openNoticesModal = () => document.getElementById('notices-modal').classList.remove('hidden');
 
     window.addStoreNotice = async (e) => {
       e.preventDefault();
@@ -2064,7 +2274,6 @@
       showToast('Notice removed');
     };
 
-    // ==================== 11. ORDER TRACKING ====================
     window.openTrackOrderModal = () => {
       document.getElementById('track-modal').classList.remove('hidden');
       document.getElementById('track-result').innerHTML = '';
@@ -2154,11 +2363,8 @@
     }
 
     window.handleAdminNavClick = () => {
-      if (staffSession) {
-        switchMainView('admin');
-      } else {
-        document.getElementById('admin-login-modal').classList.remove('hidden');
-      }
+      if (staffSession) switchMainView('admin');
+      else document.getElementById('admin-login-modal').classList.remove('hidden');
     };
 
     window.handlePortalLogin = async (e) => {
@@ -2229,30 +2435,136 @@
       });
     };
 
+    // ==================== 13. DATE-FILTERED ORDERS, DELETE (NO AUTO-UNLOCK) & DEDICATED UNLOCK TRXID ====================
+    function getFilteredOrdersList() {
+      const statusFilter = document.getElementById('admin-order-filter')?.value || 'All';
+      const fromVal = document.getElementById('order-date-from')?.value || '';
+      const toVal = document.getElementById('order-date-to')?.value || '';
+
+      const fromTs = fromVal ? new Date(fromVal + 'T00:00:00').getTime() : null;
+      const toTs = toVal ? new Date(toVal + 'T23:59:59.999').getTime() : null;
+
+      return orders.filter(o => {
+        const matchStatus = statusFilter === 'All' || o.status === statusFilter;
+        const created = Number(o.createdAt || 0);
+        const matchFrom = fromTs ? created >= fromTs : true;
+        const matchTo = toTs ? created <= toTs : true;
+        return matchStatus && matchFrom && matchTo;
+      });
+    }
+
+    window.onOrderFilterChange = () => {
+      renderAdminOrders();
+      updateAdminStats();
+    };
+
+    window.resetOrderFilters = () => {
+      document.getElementById('order-date-from').value = '';
+      document.getElementById('order-date-to').value = '';
+      document.getElementById('admin-order-filter').value = 'All';
+      onOrderFilterChange();
+    };
+
     function updateAdminStats() {
-      const confirmedOrders = orders.filter(o => ['Confirmed', 'Shipped', 'Delivered'].includes(o.status));
-      const pendingOrders = orders.filter(o => o.status === 'Pending Verification');
+      const filtered = getFilteredOrdersList();
+      const confirmedOrders = filtered.filter(o => ['Confirmed', 'Shipped', 'Delivered'].includes(o.status));
+      const pendingOrders = filtered.filter(o => o.status === 'Pending Verification');
       const revenue = confirmedOrders.reduce((s, o) => s + Number(o.total || 0), 0);
 
+      const hasDateFilter = document.getElementById('order-date-from')?.value || document.getElementById('order-date-to')?.value;
+      document.getElementById('stat-revenue-label').textContent = hasDateFilter ? 'Filtered Order Value' : 'Confirmed Order Value';
       document.getElementById('stat-revenue').textContent = `৳${revenue.toLocaleString()}`;
       document.getElementById('stat-confirmed').textContent = confirmedOrders.length;
       document.getElementById('stat-pending').textContent = pendingOrders.length;
       document.getElementById('stat-products').textContent = products.length;
     }
 
-    // ==================== 13. ADMIN ORDERS, PRODUCTS, MODERATORS & SETTINGS ====================
+    // Dedicated Per-Order TrxID Unlock Function
+    window.unlockOrderTrxId = async (orderId) => {
+      const orderObj = orders.find(o => o.id === orderId);
+      if (!orderObj || !orderObj.trxId || orderObj.trxId === 'COD-ZERO-ADVANCE') return;
+
+      const trxUpper = orderObj.trxId.trim().toUpperCase();
+      if (!confirm(`Unlock TrxID "${trxUpper}" from order ${orderObj.orderCode}? Once unlocked, this TrxID can be used again to place a new order.`)) return;
+
+      try {
+        // 1. Remove from permanent locked_trxids collection
+        await deleteDoc(doc(db, 'locked_trxids', trxUpper));
+
+        // 2. Release any matched incoming_sms entries
+        const linkedSms = smsLogs.filter(s => parseSmsData(s).trxId === trxUpper);
+        for (const s of linkedSms) {
+          await updateDoc(doc(db, 'incoming_sms', s.id), {
+            used: false,
+            matchedOrderId: ''
+          });
+        }
+
+        // 3. Mark order as trxUnlocked so it no longer blocks duplicate checks
+        await updateDoc(doc(db, 'orders', orderId), {
+          trxUnlocked: true,
+          verifiedBy: `TrxID (${trxUpper}) Unlocked by ${staffSession?.name || 'Admin'}`
+        });
+
+        showToast(`TrxID ${trxUpper} is now UNLOCKED and ready for reuse!`);
+      } catch (err) {
+        showToast(`Failed to unlock TrxID: ${err.message}`);
+      }
+    };
+
+    // Delete Single Order — NEVER unlocks TrxID
+    window.deleteSingleOrder = async (orderId) => {
+      const orderObj = orders.find(o => o.id === orderId);
+      if (!orderObj) return;
+      if (!confirm(`Delete order ${orderObj.orderCode}? Note: Its TrxID will remain LOCKED unless you click "Unlock TrxID" first.`)) return;
+
+      if (orderObj.trxId && orderObj.trxId !== 'COD-ZERO-ADVANCE' && !orderObj.trxUnlocked) {
+        const trxUpper = orderObj.trxId.trim().toUpperCase();
+        await setDoc(doc(db, 'locked_trxids', trxUpper), {
+          trxId: trxUpper,
+          orderCode: orderObj.orderCode || orderId,
+          lockedAt: Date.now()
+        });
+      }
+
+      await deleteDoc(doc(db, 'orders', orderId));
+      showToast(`Order ${orderObj.orderCode} deleted (TrxID remains locked).`);
+    };
+
+    // Bulk Delete Filtered Orders — NEVER unlocks TrxIDs
+    window.deleteFilteredOrdersByDate = async () => {
+      const list = getFilteredOrdersList();
+      if (!list.length) {
+        showToast('No orders match the current filter to delete.');
+        return;
+      }
+      if (!confirm(`Permanently delete ${list.length} filtered order(s)? All associated TrxIDs will stay LOCKED.`)) return;
+
+      for (const o of list) {
+        if (o.trxId && o.trxId !== 'COD-ZERO-ADVANCE' && !o.trxUnlocked) {
+          const trxUpper = o.trxId.trim().toUpperCase();
+          await setDoc(doc(db, 'locked_trxids', trxUpper), {
+            trxId: trxUpper,
+            orderCode: o.orderCode || o.id,
+            lockedAt: Date.now()
+          });
+        }
+        await deleteDoc(doc(db, 'orders', o.id));
+      }
+      showToast(`Deleted ${list.length} order(s). All TrxIDs remain locked.`);
+    };
+
     window.renderAdminOrders = () => {
       const tbody = document.getElementById('admin-orders-tbody');
-      const filter = document.getElementById('admin-order-filter').value;
-      const list = filter === 'All' ? orders : orders.filter(o => o.status === filter);
+      const list = getFilteredOrdersList();
 
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-mutedInk text-xs">No orders in this category.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-mutedInk text-xs">No orders found for the selected filter/dates.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = list.map(o => {
-        const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+        const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
         const itemsSummary = (o.items || []).map(i => `${i.title} (${i.size}) ×${i.qty}`).join(', ');
         const statusBadge = o.status === 'Confirmed'
           ? 'bg-oliveBadge/15 text-oliveBadge border-oliveBadge/30'
@@ -2262,6 +2574,9 @@
 
         const paidAmt = Number(o.paidAmount || 0);
         const codDue = o.codDue !== undefined ? Number(o.codDue) : Math.max(0, Number(o.total) - paidAmt);
+        const hasTrx = o.trxId && o.trxId !== 'COD-ZERO-ADVANCE';
+        const trxUpper = hasTrx ? o.trxId.trim().toUpperCase() : '';
+        const isUnlocked = Boolean(o.trxUnlocked) && !lockedTrxIds.includes(trxUpper);
 
         return `
           <tr class="hover:bg-sand/30">
@@ -2284,9 +2599,15 @@
             </td>
             <td class="p-3 align-top text-xs">
               <span class="font-semibold">${o.paymentMethod}</span>
-              ${o.trxId && o.trxId !== 'COD-ZERO-ADVANCE'
-                ? `<div class="font-mono text-[11px] bg-sand px-1.5 py-0.5 inline-block mt-0.5 border border-stoneLine">${o.trxId}</div>
-                   <div class="text-[10px] text-mutedInk">From: ${o.senderNumber || '-'}</div>`
+              ${hasTrx
+                ? `<div class="flex items-center gap-1 mt-0.5">
+                     <span class="font-mono text-[11px] bg-sand px-1.5 py-0.5 border border-stoneLine">${trxUpper}</span>
+                     ${isUnlocked
+                       ? `<span class="text-[9px] uppercase px-1.5 py-0.5 bg-oliveBadge/15 text-oliveBadge border border-oliveBadge/30 font-semibold">Unlocked</span>`
+                       : `<span class="text-[9px] uppercase px-1.5 py-0.5 bg-charcoal text-ivory font-semibold">Locked</span>`
+                     }
+                   </div>
+                   <div class="text-[10px] text-mutedInk mt-0.5">From: ${o.senderNumber || '-'}</div>`
                 : `<div class="text-[10px] text-oliveBadge mt-0.5">No Advance Required</div>`
               }
             </td>
@@ -2295,13 +2616,26 @@
               ${o.verifiedBy ? `<div class="text-[10px] ${o.underpaidFlag ? 'text-amber-700' : 'text-oliveBadge'} mt-1">${o.verifiedBy}</div>` : ''}
             </td>
             <td class="p-3 align-top text-right">
-              <select onchange="updateOrderStatus('${o.id}', this.value)" class="bg-ivory border border-stoneLine text-xs px-2 py-1">
-                <option value="Pending Verification" ${o.status === 'Pending Verification' ? 'selected' : ''}>Pending</option>
-                <option value="Confirmed" ${o.status === 'Confirmed' ? 'selected' : ''}>Confirm</option>
-                <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
-                <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
-                <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>Cancel</option>
-              </select>
+              <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                <select onchange="updateOrderStatus('${o.id}', this.value)" class="bg-ivory border border-stoneLine text-xs px-2 py-1">
+                  <option value="Pending Verification" ${o.status === 'Pending Verification' ? 'selected' : ''}>Pending</option>
+                  <option value="Confirmed" ${o.status === 'Confirmed' ? 'selected' : ''}>Confirm</option>
+                  <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                  <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                  <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>Cancel</option>
+                </select>
+                ${hasTrx && !isUnlocked
+                  ? `<button type="button" onclick="unlockOrderTrxId('${o.id}')" title="Unlock TrxID so customer can re-order"
+                       class="px-2 py-1 border border-amber-300 bg-amber-50 text-amber-900 text-xs font-medium hover:bg-amber-700 hover:text-white transition">
+                       Unlock TrxID
+                     </button>`
+                  : ''
+                }
+                <button type="button" onclick="deleteSingleOrder('${o.id}')" title="Delete Order (TrxID stays locked)"
+                  class="px-2 py-1 border border-red-200 bg-red-50 text-red-700 text-xs hover:bg-red-700 hover:text-white transition">
+                  Delete
+                </button>
+              </div>
             </td>
           </tr>
         `;
@@ -2324,12 +2658,17 @@
       showToast(`Order marked as ${newStatus}`);
     };
 
+    // ==================== 14. PRODUCTS CRUD (MULTI-PHOTO) ====================
     window.saveProduct = async (e) => {
       e.preventDefault();
       const id = document.getElementById('prod-id').value;
       const sizeStockMap = parseSizeStockInput(document.getElementById('prod-size-stock').value);
       if (!Object.keys(sizeStockMap).length) {
         showToast('Please enter at least one size and quantity (e.g. M: 5, L: 4)');
+        return;
+      }
+      if (!editingProductImages.length) {
+        showToast('Please upload or add at least 1 product photo.');
         return;
       }
 
@@ -2341,7 +2680,8 @@
         sizeStock: sizeStockMap,
         paymentPolicy: document.getElementById('prod-payment-policy').value,
         freeDelivery: document.getElementById('prod-free-delivery').checked,
-        image: document.getElementById('prod-image').value.trim(),
+        image: editingProductImages[0],
+        images: [...editingProductImages],
         desc: document.getElementById('prod-desc').value.trim()
       };
 
@@ -2367,7 +2707,8 @@
       document.getElementById('prod-size-stock').value = formatSizeStockString(getProductSizeMap(p));
       document.getElementById('prod-payment-policy').value = p.paymentPolicy || (p.requireFullPayment ? 'full_payment' : 'default');
       document.getElementById('prod-free-delivery').checked = Boolean(p.freeDelivery);
-      document.getElementById('prod-image').value = p.image;
+      editingProductImages = [...getProductImages(p)];
+      renderEditingProductImages();
       document.getElementById('prod-desc').value = p.desc || '';
       window.scrollTo({ top: 150, behavior: 'smooth' });
     };
@@ -2383,11 +2724,14 @@
       document.getElementById('prod-id').value = '';
       document.getElementById('prod-size-stock').value = 'M: 10, L: 8, XL: 5, XXL: 4';
       document.getElementById('product-form-title').textContent = 'Add New Garment / Product';
+      editingProductImages = [];
+      renderEditingProductImages();
     };
 
     function renderAdminProducts() {
       const tbody = document.getElementById('admin-products-tbody');
       tbody.innerHTML = products.map(p => {
+        const imgs = getProductImages(p);
         const sizeMap = getProductSizeMap(p);
         const badges = Object.entries(sizeMap).map(([sz, qty]) =>
           `<span class="inline-block px-1.5 py-0.5 text-[11px] font-mono border mr-1 mb-1 ${qty > 0 ? 'bg-ivory border-stoneLine' : 'bg-red-50 border-red-200 text-red-700'}">${sz}:${qty}</span>`
@@ -2397,7 +2741,10 @@
         return `
           <tr>
             <td class="p-3 flex items-center gap-3">
-              <img src="${p.image}" class="w-10 h-12 object-cover border border-stoneLine" />
+              <div class="relative">
+                <img src="${imgs[0]}" class="w-10 h-12 object-cover border border-stoneLine" />
+                ${imgs.length > 1 ? `<span class="absolute -bottom-1 -right-1 bg-charcoal text-ivory text-[9px] px-1 font-mono">+${imgs.length - 1}</span>` : ''}
+              </div>
               <span class="font-medium text-xs">${p.title}</span>
             </td>
             <td class="p-3 text-xs text-mutedInk">${p.category}</td>
@@ -2423,6 +2770,7 @@
       }).join('');
     }
 
+    // ==================== 15. MODERATORS, SMS LOGS & SETTINGS ====================
     window.addModerator = async (e) => {
       e.preventDefault();
       const name = document.getElementById('mod-name').value.trim();
@@ -2576,6 +2924,9 @@
         tagline: document.getElementById('set-tagline').value.trim(),
         heroHeading: document.getElementById('set-hero-heading').value.trim(),
         heroSubtitle: document.getElementById('set-hero-subtitle').value.trim(),
+        imgbbApiKey: document.getElementById('set-imgbb-key').value.trim(),
+        whatsappNumber: document.getElementById('set-whatsapp').value.trim(),
+        messengerUrl: document.getElementById('set-messenger').value.trim(),
         delDhaka: Number(document.getElementById('set-del-dhaka').value),
         delOutside: Number(document.getElementById('set-del-outside').value),
         advanceMode: document.getElementById('set-advance-mode').value,
@@ -2587,7 +2938,7 @@
         maintenanceMode: document.getElementById('set-maintenance').checked
       };
       await setDoc(doc(db, 'settings', 'brand'), newSettings, { merge: true });
-      showToast('All store settings, offers & rules saved!');
+      showToast('All store settings, ImgBB key & social links saved!');
     };
 
     lucide.createIcons();
