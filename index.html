@@ -43,7 +43,7 @@
     ::-webkit-scrollbar-thumb { background: #D5CFC5; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: #8C6D46; }
     .fade-in { animation: fadeIn 0.22s ease-in-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-charcoal selection:text-ivory">
@@ -74,7 +74,7 @@
         <button onclick="openTrackOrderModal()" class="md:hidden text-charcoal hover:text-accentGold transition" title="Track Order">
           <i data-lucide="package-search" class="w-5 h-5"></i>
         </button>
-        <button id="admin-nav-btn" onclick="handleAdminNavClick()" class="text-xs uppercase tracking-wider font-medium text-mutedInk hover:text-charcoal flex items-center gap-1.5 transition" title="Admin Panel">
+        <button id="admin-nav-btn" onclick="handleAdminNavClick()" class="text-xs uppercase tracking-wider font-medium text-mutedInk hover:text-charcoal flex items-center gap-1.5 transition" title="Staff & Admin Portal">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
           <span class="hidden sm:inline" id="admin-nav-label">Admin</span>
         </button>
@@ -88,7 +88,6 @@
 
   <!-- ==================== STOREFRONT VIEW ==================== -->
   <main id="store-view" class="flex-grow">
-    <!-- Minimalist Hero Banner -->
     <section class="border-b border-stoneLine bg-sand/60">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20 text-center">
         <p id="hero-tagline" class="text-xs uppercase tracking-[0.25em] text-accentGold font-semibold mb-3">
@@ -98,7 +97,7 @@
           Refined Essentials &amp; Modern Classic Silhouettes
         </h1>
         <p class="mt-4 text-sm sm:text-base text-mutedInk max-w-xl mx-auto leading-relaxed">
-          Thoughtfully tailored garments in breathable natural fabrics. Click any piece to explore fabric details, sizing, and instant checkout.
+          Thoughtfully tailored garments in breathable natural fabrics. Click any piece to explore fabric details, size-wise availability, and instant checkout.
         </p>
         <div class="mt-7 flex items-center justify-center gap-4">
           <a href="#catalog-section" class="bg-charcoal text-ivory px-7 py-3 text-xs uppercase tracking-widest font-medium hover:bg-accentGold transition">
@@ -111,16 +110,11 @@
       </div>
     </section>
 
-    <!-- Filter & Search Bar -->
+    <!-- Dynamic Category Filter & Search Bar -->
     <section id="catalog-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stoneLine pb-5">
         <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-1">
-          <button onclick="setCategoryFilter('All')" data-cat="All" class="cat-btn active px-4 py-1.5 text-xs uppercase tracking-wider font-medium border border-charcoal bg-charcoal text-ivory transition">All</button>
-          <button onclick="setCategoryFilter('Shirts')" data-cat="Shirts" class="cat-btn px-4 py-1.5 text-xs uppercase tracking-wider font-medium border border-stoneLine text-mutedInk hover:border-charcoal hover:text-charcoal transition">Shirts</button>
-          <button onclick="setCategoryFilter('Panjabi')" data-cat="Panjabi" class="cat-btn px-4 py-1.5 text-xs uppercase tracking-wider font-medium border border-stoneLine text-mutedInk hover:border-charcoal hover:text-charcoal transition">Panjabi</button>
-          <button onclick="setCategoryFilter('T-Shirts')" data-cat="T-Shirts" class="cat-btn px-4 py-1.5 text-xs uppercase tracking-wider font-medium border border-stoneLine text-mutedInk hover:border-charcoal hover:text-charcoal transition">T-Shirts</button>
-          <button onclick="setCategoryFilter('Trousers')" data-cat="Trousers" class="cat-btn px-4 py-1.5 text-xs uppercase tracking-wider font-medium border border-stoneLine text-mutedInk hover:border-charcoal hover:text-charcoal transition">Trousers</button>
-          <button onclick="setCategoryFilter('Accessories')" data-cat="Accessories" class="cat-btn px-4 py-1.5 text-xs uppercase tracking-wider font-medium border border-stoneLine text-mutedInk hover:border-charcoal hover:text-charcoal transition">Accessories</button>
+          <!-- Dynamically populated from categories -->
         </div>
 
         <div class="relative w-full md:w-64">
@@ -137,12 +131,15 @@
     </section>
   </main>
 
-  <!-- ==================== ADMIN DASHBOARD VIEW ==================== -->
+  <!-- ==================== ADMIN & MODERATOR DASHBOARD VIEW ==================== -->
   <section id="admin-view" class="hidden flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stoneLine pb-5 mb-6">
       <div>
-        <span class="text-[11px] uppercase tracking-widest text-accentGold font-semibold">Management Console</span>
-        <h2 class="font-editorial text-3xl font-semibold text-charcoal">Store &amp; Auto-Order Admin</h2>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] uppercase tracking-widest text-accentGold font-semibold">Management Console</span>
+          <span id="role-badge" class="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-charcoal text-ivory font-semibold">Super Admin</span>
+        </div>
+        <h2 class="font-editorial text-3xl font-semibold text-charcoal mt-0.5">Store &amp; Order Operations</h2>
       </div>
       <div class="flex items-center gap-3">
         <button onclick="switchMainView('store')" class="border border-stoneLine px-4 py-2 text-xs uppercase tracking-wider font-medium hover:border-charcoal transition">
@@ -154,10 +151,10 @@
       </div>
     </div>
 
-    <!-- Admin Stats Cards -->
+    <!-- Stats Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
       <div class="bg-sand/70 border border-stoneLine p-4">
-        <p class="text-xs uppercase tracking-wider text-mutedInk">Total Revenue (Confirmed)</p>
+        <p class="text-xs uppercase tracking-wider text-mutedInk">Confirmed Order Value</p>
         <p id="stat-revenue" class="font-editorial text-2xl sm:text-3xl font-bold text-charcoal mt-1">৳0</p>
       </div>
       <div class="bg-sand/70 border border-stoneLine p-4">
@@ -165,7 +162,7 @@
         <p id="stat-confirmed" class="font-editorial text-2xl sm:text-3xl font-bold text-oliveBadge mt-1">0</p>
       </div>
       <div class="bg-sand/70 border border-stoneLine p-4">
-        <p class="text-xs uppercase tracking-wider text-mutedInk">Pending Verification</p>
+        <p class="text-xs uppercase tracking-wider text-mutedInk">Pending / Review</p>
         <p id="stat-pending" class="font-editorial text-2xl sm:text-3xl font-bold text-amber-700 mt-1">0</p>
       </div>
       <div class="bg-sand/70 border border-stoneLine p-4">
@@ -174,26 +171,29 @@
       </div>
     </div>
 
-    <!-- Admin Tabs -->
+    <!-- Navigation Tabs (Filtered by Role) -->
     <div class="flex border-b border-stoneLine gap-6 mb-6 overflow-x-auto">
       <button onclick="switchAdminTab('orders')" id="tab-btn-orders" class="admin-tab-btn pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 border-charcoal text-charcoal">
-        Orders &amp; Auto-Verify
+        Orders Management
       </button>
       <button onclick="switchAdminTab('products')" id="tab-btn-products" class="admin-tab-btn pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 border-transparent text-mutedInk hover:text-charcoal">
-        Products &amp; Stock
+        Products &amp; Size Stock
       </button>
-      <button onclick="switchAdminTab('sms')" id="tab-btn-sms" class="admin-tab-btn pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 border-transparent text-mutedInk hover:text-charcoal">
+      <button onclick="switchAdminTab('sms')" id="tab-btn-sms" class="admin-tab-btn super-only pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 border-transparent text-mutedInk hover:text-charcoal">
         SMS Webhook Logs
       </button>
-      <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="admin-tab-btn pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 border-transparent text-mutedInk hover:text-charcoal">
-        Brand &amp; Payment Accounts
+      <button onclick="switchAdminTab('moderators')" id="tab-btn-moderators" class="admin-tab-btn super-only pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 border-transparent text-mutedInk hover:text-charcoal">
+        Moderators
+      </button>
+      <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="admin-tab-btn super-only pb-3 text-xs uppercase tracking-widest font-semibold border-b-2 border-transparent text-mutedInk hover:text-charcoal">
+        Brand, Payment &amp; Advance Rules
       </button>
     </div>
 
     <!-- TAB 1: ORDERS MANAGEMENT -->
     <div id="admin-tab-orders" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
-        <p class="text-xs text-mutedInk">Orders automatically verify when an incoming SMS matches the customer's TrxID &amp; Payable Amount.</p>
+        <p class="text-xs text-mutedInk">Auto-verifies when incoming SMS meets the required advance/full payment. Overpayments automatically reduce Due on Delivery.</p>
         <select id="admin-order-filter" onchange="renderAdminOrders()" class="bg-ivory border border-stoneLine px-3 py-1.5 text-xs uppercase tracking-wider">
           <option value="All">All Orders</option>
           <option value="Confirmed">Confirmed</option>
@@ -209,7 +209,7 @@
             <tr class="border-b border-stoneLine bg-sand/80 text-[11px] uppercase tracking-wider text-mutedInk">
               <th class="p-3">Order ID &amp; Date</th>
               <th class="p-3">Customer</th>
-              <th class="p-3">Items</th>
+              <th class="p-3">Items &amp; Billing Breakdown</th>
               <th class="p-3">Payment &amp; TrxID</th>
               <th class="p-3">Status</th>
               <th class="p-3 text-right">Action</th>
@@ -222,7 +222,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: PRODUCTS MANAGEMENT -->
+    <!-- TAB 2: PRODUCTS & SIZE-WISE STOCK MANAGEMENT -->
     <div id="admin-tab-products" class="hidden space-y-6">
       <div class="bg-sand/50 border border-stoneLine p-5">
         <h3 id="product-form-title" class="font-editorial text-xl font-semibold mb-4">Add New Garment / Product</h3>
@@ -230,51 +230,49 @@
           <input type="hidden" id="prod-id" />
           <div>
             <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Product Title *</label>
-            <input type="text" id="prod-title" required placeholder="e.g. Oxford Cotton Formal Shirt"
+            <input type="text" id="prod-title" required placeholder="e.g. Premium Cotton Boxer Brief"
               class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
           </div>
           <div>
-            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Category *</label>
-            <select id="prod-category" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal">
-              <option value="Shirts">Shirts</option>
-              <option value="Panjabi">Panjabi</option>
-              <option value="T-Shirts">T-Shirts</option>
-              <option value="Trousers">Trousers</option>
-              <option value="Accessories">Accessories</option>
-            </select>
+            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Category (Select or Type New) *</label>
+            <input type="text" id="prod-category" list="category-datalist" required placeholder="e.g. Shirts, Undergarments for Men"
+              class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+            <datalist id="category-datalist"></datalist>
           </div>
           <div>
             <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Price (BDT ৳) *</label>
-            <input type="number" id="prod-price" required min="1" placeholder="1450"
+            <input type="number" id="prod-price" required min="1" placeholder="580"
               class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
           </div>
-          <div>
-            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Stock Quantity *</label>
-            <input type="number" id="prod-stock" required min="0" value="20"
-              class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
-          </div>
-          <div>
-            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Available Sizes (comma separated)</label>
-            <input type="text" id="prod-sizes" value="S, M, L, XL" placeholder="S, M, L, XL"
-              class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+          <div class="sm:col-span-2">
+            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Size-Wise Stock (Format: Size:Qty, Size:Qty) *</label>
+            <input type="text" id="prod-size-stock" required value="M: 10, L: 8, XL: 5, XXL: 4" placeholder="S: 5, M: 10, L: 8, XL: 5, XXL: 4"
+              class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm font-mono focus:outline-none focus:border-charcoal" />
+            <p class="text-[11px] text-mutedInk mt-1">Example: <code>M: 6, L: 5, XL: 4, XXL: 2</code> (Each size tracks its own live stock independently)</p>
           </div>
           <div>
             <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Image URL *</label>
-            <input type="url" id="prod-image" required placeholder="https://images.unsplash.com/..."
+            <input type="url" id="prod-image" required placeholder="https://i.ibb.co/..."
               class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
           </div>
           <div class="sm:col-span-2 lg:col-span-3">
             <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Detailed Fabric, Fit &amp; Care Description</label>
-            <textarea id="prod-desc" rows="2" placeholder="100% breathable organic Oxford cotton, tailored slim-regular fit, pearl shell buttons, cold machine wash..."
+            <textarea id="prod-desc" rows="2" placeholder="100% breathable combed cotton, tailored comfort fit..."
               class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal"></textarea>
           </div>
-          <div class="sm:col-span-2 lg:col-span-3 flex items-center gap-3">
-            <button type="submit" class="bg-charcoal text-ivory px-6 py-2.5 text-xs uppercase tracking-widest font-medium hover:bg-accentGold transition">
-              Save Product
-            </button>
-            <button type="button" onclick="resetProductForm()" class="border border-stoneLine px-4 py-2.5 text-xs uppercase tracking-wider text-mutedInk hover:text-charcoal">
-              Clear Form
-            </button>
+          <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-4 pt-1">
+            <label class="flex items-center gap-2.5 cursor-pointer bg-ivory border border-stoneLine px-3.5 py-2">
+              <input type="checkbox" id="prod-require-full" class="w-4 h-4 accent-charcoal" />
+              <span class="text-xs font-medium text-charcoal">Require 100% Full Advance Payment for this item (No COD)</span>
+            </label>
+            <div class="flex items-center gap-3">
+              <button type="submit" class="bg-charcoal text-ivory px-6 py-2.5 text-xs uppercase tracking-widest font-medium hover:bg-accentGold transition">
+                Save Product
+              </button>
+              <button type="button" onclick="resetProductForm()" class="border border-stoneLine px-4 py-2.5 text-xs uppercase tracking-wider text-mutedInk hover:text-charcoal">
+                Clear Form
+              </button>
+            </div>
           </div>
         </form>
       </div>
@@ -287,8 +285,8 @@
               <th class="p-3">Product</th>
               <th class="p-3">Category</th>
               <th class="p-3">Price</th>
-              <th class="p-3">Stock</th>
-              <th class="p-3">Sizes</th>
+              <th class="p-3">Size-Wise Stock</th>
+              <th class="p-3">Payment Rule</th>
               <th class="p-3 text-right">Actions</th>
             </tr>
           </thead>
@@ -297,12 +295,12 @@
       </div>
     </div>
 
-    <!-- TAB 3: SMS WEBHOOK LOGS & SIMULATOR -->
+    <!-- TAB 3: SMS WEBHOOK LOGS (Super Admin Only) -->
     <div id="admin-tab-sms" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-sand/60 border border-stoneLine p-5">
           <h3 class="font-editorial text-xl font-semibold mb-1">Test Auto-Verification (SMS Simulator)</h3>
-          <p class="text-xs text-mutedInk mb-4">Simulate an incoming payment SMS to verify automatic order acceptance.</p>
+          <p class="text-xs text-mutedInk mb-4">Simulate an incoming payment SMS to test underpayment, exact payment, or overpayment auto-adjustment.</p>
           <form onsubmit="simulateIncomingSms(event)" class="space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -312,7 +310,7 @@
               </div>
               <div>
                 <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Amount Received (৳)</label>
-                <input type="number" id="sim-amount" required placeholder="e.g. 1510"
+                <input type="number" id="sim-amount" required placeholder="e.g. 200"
                   class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm" />
               </div>
             </div>
@@ -336,7 +334,7 @@
             https://firestore.googleapis.com/v1/projects/uniqe-verse/databases/(default)/documents/incoming_sms
           </div>
           <p class="text-[11px] text-mutedInk">
-            Supports bKash, Nagad, Tap, Rocket, Upay, or any mobile financial SMS containing <code class="bg-sand px-1">TrxID</code> and <code class="bg-sand px-1">Tk</code> amount.
+            Automatically parses <code class="bg-sand px-1">TrxID</code> and <code class="bg-sand px-1">Tk</code> amount, reconciles advance/full payments, and deducts overpayments from COD balance.
           </p>
         </div>
       </div>
@@ -357,11 +355,60 @@
       </div>
     </div>
 
-    <!-- TAB 4: BRAND & FLEXIBLE PAYMENT ACCOUNTS SETTINGS -->
+    <!-- TAB 4: MODERATOR MANAGEMENT (Super Admin Only) -->
+    <div id="admin-tab-moderators" class="hidden space-y-6">
+      <div class="max-w-3xl bg-sand/50 border border-stoneLine p-6 space-y-5">
+        <div>
+          <h3 class="font-editorial text-2xl font-semibold">Staff &amp; Moderator Access Control</h3>
+          <p class="text-xs text-mutedInk mt-0.5">
+            Create moderator accounts below. Moderators can log in using their Username &amp; Password to manage <strong>Orders</strong> and <strong>Products/Stock</strong> only—they cannot view payment settings, SMS logs, or moderator credentials.
+          </p>
+        </div>
+
+        <form onsubmit="addModerator(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-ivory border border-stoneLine p-4">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Moderator Name *</label>
+            <input type="text" id="mod-name" required placeholder="e.g. Sadia / Rifat"
+              class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Login Username *</label>
+            <input type="text" id="mod-username" required placeholder="e.g. mod_rifat"
+              class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Password *</label>
+            <input type="text" id="mod-password" required placeholder="Min 4 chars"
+              class="w-full bg-sand/40 border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-charcoal text-ivory py-2 px-4 text-xs uppercase tracking-widest font-medium hover:bg-accentGold transition">
+              + Add Moderator
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto border border-stoneLine bg-ivory">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-stoneLine bg-sand/80 text-[11px] uppercase tracking-wider text-mutedInk">
+                <th class="p-3">Moderator Name</th>
+                <th class="p-3">Login Username</th>
+                <th class="p-3">Password</th>
+                <th class="p-3">Permissions</th>
+                <th class="p-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-moderators-tbody" class="divide-y divide-stoneLine"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: BRAND, ADVANCE PAYMENT RULES & FLEXIBLE ACCOUNTS (Super Admin Only) -->
     <div id="admin-tab-settings" class="hidden space-y-8">
-      <!-- Brand Identity & Delivery Form -->
-      <form onsubmit="saveBrandSettings(event)" class="max-w-3xl bg-sand/50 border border-stoneLine p-6 space-y-4">
-        <h3 class="font-editorial text-2xl font-semibold mb-1">Brand Identity &amp; Delivery Rates</h3>
+      <form onsubmit="saveBrandSettings(event)" class="max-w-3xl bg-sand/50 border border-stoneLine p-6 space-y-5">
+        <h3 class="font-editorial text-2xl font-semibold">Brand Identity, Delivery &amp; Advance Payment Rules</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Brand Name *</label>
@@ -374,23 +421,44 @@
               class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Logo Image URL (Optional — leave blank for classic typography logo)</label>
+            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Logo Image URL (Optional)</label>
             <input type="url" id="set-logo-url" placeholder="https://..."
               class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
           </div>
           <div>
-            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Inside Dhaka Delivery (৳)</label>
-            <input type="number" id="set-del-dhaka" value="60"
+            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Inside Dhaka Delivery Charge (৳)</label>
+            <input type="number" id="set-del-dhaka" value="60" min="0"
               class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
           </div>
           <div>
-            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Outside Dhaka Delivery (৳)</label>
-            <input type="number" id="set-del-outside" value="120"
+            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Outside Dhaka Delivery Charge (৳)</label>
+            <input type="number" id="set-del-outside" value="120" min="0"
               class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+          </div>
+
+          <!-- Advance Payment Policy Selector -->
+          <div class="sm:col-span-2 border-t border-stoneLine pt-4 mt-1">
+            <label class="block text-xs uppercase tracking-wider font-semibold text-charcoal mb-1.5">Default Order Advance Payment Policy</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <select id="set-advance-mode" onchange="toggleFixedAdvanceInput()" class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal">
+                  <option value="delivery_only">Delivery Charge Only (Rest COD)</option>
+                  <option value="fixed_amount">Fixed Advance Amount (৳)</option>
+                  <option value="full_payment">100% Full Payment Required</option>
+                </select>
+              </div>
+              <div id="fixed-advance-wrapper" class="hidden">
+                <input type="number" id="set-fixed-advance" min="1" value="150" placeholder="Fixed Advance (৳)"
+                  class="w-full bg-ivory border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
+              </div>
+              <div class="sm:col-span-2 text-[11px] text-mutedInk flex items-center">
+                If a product has "Require 100% Full Advance" checked, full payment is automatically enforced for that order.
+              </div>
+            </div>
           </div>
         </div>
         <button type="submit" class="bg-charcoal text-ivory px-6 py-2.5 text-xs uppercase tracking-widest font-medium hover:bg-accentGold transition">
-          Save Brand &amp; Delivery Settings
+          Save Brand &amp; Payment Rules
         </button>
       </form>
 
@@ -398,10 +466,9 @@
       <div class="max-w-3xl bg-sand/50 border border-stoneLine p-6 space-y-5">
         <div>
           <h3 class="font-editorial text-2xl font-semibold">Flexible Payment Accounts (Multi-Number Support)</h3>
-          <p class="text-xs text-mutedInk mt-0.5">Add unlimited payment methods (bKash, Nagad, Tap, Rocket, Upay, etc.) or multiple numbers under the same method. Toggle Active/Inactive anytime.</p>
+          <p class="text-xs text-mutedInk mt-0.5">Add unlimited payment methods or multiple numbers under the same method. Toggle Active/Inactive anytime.</p>
         </div>
 
-        <!-- Add Payment Account Form -->
         <form onsubmit="addPaymentAccount(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-ivory border border-stoneLine p-4">
           <div>
             <label class="block text-[11px] uppercase tracking-wider text-mutedInk mb-1">Method Name *</label>
@@ -425,7 +492,6 @@
           </div>
         </form>
 
-        <!-- Configured Payment Accounts List -->
         <div class="overflow-x-auto border border-stoneLine bg-ivory">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
@@ -456,19 +522,34 @@
     </div>
   </footer>
 
+  <!-- ==================== CLASSIC CUSTOM NOTIFICATION MODAL (Replaces Browser Alert) ==================== -->
+  <div id="custom-dialog-modal" class="fixed inset-0 z-[70] hidden">
+    <div onclick="closeCustomDialog()" class="min-h-screen px-4 flex items-center justify-center bg-charcoal/55 backdrop-blur-[2px]">
+      <div onclick="event.stopPropagation()" class="bg-ivory border border-stoneLine w-full max-w-md p-6 sm:p-8 relative shadow-2xl fade-in text-center">
+        <div id="dialog-icon-wrap" class="w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center bg-oliveBadge/15 text-oliveBadge">
+          <i id="dialog-icon" data-lucide="check-circle-2" class="w-6 h-6"></i>
+        </div>
+        <span id="dialog-eyebrow" class="text-[11px] uppercase tracking-[0.2em] text-accentGold font-semibold block">Notification</span>
+        <h3 id="dialog-title" class="font-editorial text-2xl sm:text-3xl font-semibold text-charcoal mt-1">Order Confirmed</h3>
+        <div id="dialog-body" class="mt-3 text-sm text-mutedInk leading-relaxed text-left bg-sand/70 border border-stoneLine p-4 space-y-1.5"></div>
+        <button onclick="closeCustomDialog()" class="mt-6 w-full bg-charcoal text-ivory py-3 text-xs uppercase tracking-widest font-semibold hover:bg-accentGold transition">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== PRODUCT DETAILS MODAL ==================== -->
   <div id="product-detail-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-    <div onclick="closeProductDetailModal(event)" class="min-h-screen px-4 py-8 flex items-center justify-center bg-charcoal/55 backdrop-blur-[1px]">
+    <div onclick="closeProductDetailModal()" class="min-h-screen px-4 py-8 flex items-center justify-center bg-charcoal/55 backdrop-blur-[1px]">
       <div onclick="event.stopPropagation()" class="bg-ivory border border-stoneLine w-full max-w-3xl relative shadow-2xl fade-in overflow-hidden">
         <button onclick="closeProductDetailModal()" class="absolute right-4 top-4 z-10 w-8 h-8 bg-ivory/90 border border-stoneLine flex items-center justify-center text-charcoal hover:bg-charcoal hover:text-ivory transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
         <div class="grid grid-cols-1 md:grid-cols-2">
-          <!-- Product Image -->
           <div class="aspect-[3/4] md:aspect-auto md:h-full bg-sand border-b md:border-b-0 md:border-r border-stoneLine">
             <img id="detail-img" src="" alt="" class="w-full h-full object-cover" />
           </div>
-          <!-- Product Information -->
           <div class="p-6 sm:p-8 flex flex-col justify-between space-y-6">
             <div>
               <div class="flex items-center justify-between gap-2">
@@ -477,15 +558,16 @@
               </div>
               <h2 id="detail-title" class="font-editorial text-3xl font-semibold text-charcoal mt-1 leading-snug">Product Title</h2>
               <p id="detail-price" class="text-xl font-semibold text-charcoal mt-2">৳0</p>
+              <p id="detail-payment-note" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 mt-2">
+                Note: This item requires 100% advance payment.
+              </p>
 
               <div class="border-t border-stoneLine my-4 pt-4">
                 <h4 class="text-[11px] uppercase tracking-widest text-mutedInk font-semibold mb-1.5">Garment Details &amp; Craftsmanship</h4>
-                <p id="detail-desc" class="text-sm text-mutedInk leading-relaxed whitespace-pre-line">
-                  Crafted with attention to detail.
-                </p>
+                <p id="detail-desc" class="text-sm text-mutedInk leading-relaxed whitespace-pre-line"></p>
               </div>
 
-              <!-- Size Selector Pills -->
+              <!-- Size-Wise Stock Selector Pills -->
               <div class="mt-4">
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-xs uppercase tracking-wider font-semibold text-charcoal">Select Size</span>
@@ -495,7 +577,6 @@
               </div>
             </div>
 
-            <!-- Action Buttons -->
             <div class="space-y-2.5 pt-2">
               <button id="detail-add-btn" onclick="addDetailProductToCart(false)" class="w-full border border-charcoal text-charcoal py-3 text-xs uppercase tracking-widest font-semibold hover:bg-charcoal hover:text-ivory transition disabled:opacity-40">
                 Add to Shopping Bag
@@ -531,7 +612,7 @@
     </div>
   </div>
 
-  <!-- ==================== CHECKOUT & SEND MONEY AUTO-VERIFY MODAL ==================== -->
+  <!-- ==================== CHECKOUT & SMART ADVANCE PAYMENT MODAL ==================== -->
   <div id="checkout-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div class="min-h-screen px-4 py-8 flex items-center justify-center bg-charcoal/50 backdrop-blur-[1px]">
       <div class="bg-ivory border border-stoneLine w-full max-w-2xl p-6 sm:p-8 relative shadow-2xl fade-in">
@@ -565,23 +646,33 @@
             </div>
           </div>
 
+          <!-- Highlighted Payment Summary Card -->
+          <div class="bg-charcoal text-ivory p-4 sm:p-5 space-y-2.5">
+            <div class="flex justify-between text-xs text-ivory/75">
+              <span>Product Subtotal + Delivery (<span id="checkout-shipping-label">৳60</span>)</span>
+              <span id="checkout-grand-total">৳0</span>
+            </div>
+            <div class="flex items-center justify-between border-t border-ivory/15 pt-2.5">
+              <div>
+                <span class="text-[11px] uppercase tracking-widest text-amber-300 font-semibold block">Required Send Money Now</span>
+                <span id="checkout-advance-reason" class="text-[11px] text-ivory/75">Delivery charge advance to confirm order</span>
+              </div>
+              <span id="checkout-min-pay-now" class="font-editorial text-3xl font-bold text-amber-300">৳0</span>
+            </div>
+            <div class="flex justify-between text-xs border-t border-ivory/15 pt-2 text-ivory/90">
+              <span>Payable to Delivery Man (Cash on Delivery)</span>
+              <span id="checkout-cod-due" class="font-semibold">৳0</span>
+            </div>
+            <p class="text-[11px] text-ivory/65 pt-1">
+              * Paying more than the required advance automatically deducts the extra amount from your Cash on Delivery balance.
+            </p>
+          </div>
+
           <!-- Dynamic Send Money Payment Box -->
           <div class="bg-sand/80 border border-stoneLine p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stoneLine pb-3">
-              <div>
-                <p class="text-xs uppercase tracking-wider font-semibold text-charcoal">Step 1: Send Money</p>
-                <p class="text-xs text-mutedInk mt-0.5">Select an active account below and send the exact amount:</p>
-              </div>
-              <div class="text-right">
-                <span class="text-[11px] uppercase text-mutedInk block">Total Payable</span>
-                <span id="checkout-total-display" class="font-editorial text-2xl font-bold text-charcoal">৳0</span>
-              </div>
-            </div>
-
-            <!-- Dynamic Payment Account Cards -->
+            <p class="text-xs uppercase tracking-wider font-semibold text-charcoal">Select Payment Account &amp; Send Money</p>
             <div id="checkout-payment-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
 
-            <!-- Active Account Number with Copy Button -->
             <div class="flex items-center justify-between bg-ivory border border-stoneLine px-4 py-2.5">
               <div>
                 <span id="selected-provider-label" class="text-[11px] uppercase tracking-wider text-mutedInk block">Account Number</span>
@@ -592,7 +683,6 @@
               </button>
             </div>
 
-            <!-- TrxID & Sender Input -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
                 <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Sender Number *</label>
@@ -615,17 +705,17 @@
     </div>
   </div>
 
-  <!-- ==================== ADMIN LOGIN MODAL ==================== -->
+  <!-- ==================== ADMIN & MODERATOR LOGIN MODAL ==================== -->
   <div id="admin-login-modal" class="fixed inset-0 z-50 hidden">
     <div class="min-h-screen px-4 flex items-center justify-center bg-charcoal/50 backdrop-blur-[1px]">
       <div class="bg-ivory border border-stoneLine w-full max-w-sm p-6 sm:p-7 relative shadow-2xl fade-in">
         <button onclick="document.getElementById('admin-login-modal').classList.add('hidden')" class="absolute right-4 top-4 text-mutedInk hover:text-charcoal"><i data-lucide="x" class="w-5 h-5"></i></button>
-        <span class="text-[11px] uppercase tracking-widest text-accentGold font-semibold">Restricted Access</span>
-        <h3 class="font-editorial text-2xl font-semibold mt-0.5 mb-4">Admin Sign In</h3>
-        <form onsubmit="adminLogin(event)" class="space-y-4">
+        <span class="text-[11px] uppercase tracking-widest text-accentGold font-semibold">Staff &amp; Admin Access</span>
+        <h3 class="font-editorial text-2xl font-semibold mt-0.5 mb-4">Portal Sign In</h3>
+        <form onsubmit="handlePortalLogin(event)" class="space-y-4">
           <div>
-            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Admin Email</label>
-            <input type="email" id="login-email" required placeholder="admin@uniqueverse.com"
+            <label class="block text-xs uppercase tracking-wider text-mutedInk mb-1">Admin Email or Moderator Username</label>
+            <input type="text" id="login-identifier" required placeholder="admin@email.com or mod_username"
               class="w-full bg-white/70 border border-stoneLine px-3 py-2 text-sm focus:outline-none focus:border-charcoal" />
           </div>
           <div>
@@ -635,14 +725,14 @@
           </div>
           <p id="login-error" class="text-xs text-red-700 hidden"></p>
           <button type="submit" class="w-full bg-charcoal text-ivory py-3 text-xs uppercase tracking-widest font-semibold hover:bg-accentGold transition">
-            Enter Dashboard
+            Sign In to Dashboard
           </button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- ==================== TRACK ORDER MODAL (Order ID, TrxID, or Mobile Number) ==================== -->
+  <!-- ==================== TRACK ORDER MODAL ==================== -->
   <div id="track-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div class="min-h-screen px-4 py-8 flex items-center justify-center bg-charcoal/50 backdrop-blur-[1px]">
       <div class="bg-ivory border border-stoneLine w-full max-w-md p-6 sm:p-7 relative shadow-2xl fade-in">
@@ -659,7 +749,7 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Subtle Floating Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-charcoal text-ivory px-5 py-3 text-xs tracking-wide shadow-xl border border-stoneLine/20"></div>
 
   <!-- ==================== FIREBASE & APPLICATION LOGIC ==================== -->
@@ -688,9 +778,10 @@
     let products = [];
     let orders = [];
     let smsLogs = [];
+    let moderators = [];
     let cart = JSON.parse(localStorage.getItem('uv_cart') || '[]');
     let currentCategory = 'All';
-    let currentUser = null;
+    let staffSession = null; // { role: 'super' | 'moderator', name: string }
     let activeDetailProduct = null;
     let activeDetailSize = 'M';
     let selectedPaymentAccount = null;
@@ -701,6 +792,8 @@
       logoUrl: '',
       delDhaka: 60,
       delOutside: 120,
+      advanceMode: 'delivery_only', // 'delivery_only' | 'fixed_amount' | 'full_payment'
+      fixedAdvanceAmount: 150,
       paymentAccounts: [
         { id: 'acc_bkash_1', method: 'bKash', label: 'Personal', number: '01700000000', active: true },
         { id: 'acc_nagad_1', method: 'Nagad', label: 'Personal', number: '01800000000', active: true },
@@ -710,6 +803,7 @@
 
     document.getElementById('year-span').textContent = new Date().getFullYear();
 
+    // ==================== 1. CLASSIC CUSTOM DIALOG & TOAST ====================
     window.showToast = (msg) => {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -718,11 +812,68 @@
       window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
     };
 
-    // ==================== 1. REALTIME LISTENERS ====================
+    window.showCustomDialog = ({ type = 'success', eyebrow = 'Notification', title = '', htmlBody = '' }) => {
+      const modal = document.getElementById('custom-dialog-modal');
+      const iconWrap = document.getElementById('dialog-icon-wrap');
+      const iconEl = document.getElementById('dialog-icon');
+
+      document.getElementById('dialog-eyebrow').textContent = eyebrow;
+      document.getElementById('dialog-title').textContent = title;
+      document.getElementById('dialog-body').innerHTML = htmlBody;
+
+      if (type === 'error' || type === 'warning') {
+        iconWrap.className = 'w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center bg-amber-100 text-amber-800';
+        iconEl.setAttribute('data-lucide', 'alert-triangle');
+      } else if (type === 'pending') {
+        iconWrap.className = 'w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center bg-sand text-accentGold border border-stoneLine';
+        iconEl.setAttribute('data-lucide', 'clock');
+      } else {
+        iconWrap.className = 'w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center bg-oliveBadge/15 text-oliveBadge';
+        iconEl.setAttribute('data-lucide', 'check-circle-2');
+      }
+      lucide.createIcons();
+      modal.classList.remove('hidden');
+    };
+
+    window.closeCustomDialog = () => {
+      document.getElementById('custom-dialog-modal').classList.add('hidden');
+    };
+
+    // ==================== 2. SIZE-WISE STOCK HELPERS ====================
+    function getProductSizeMap(prod) {
+      if (prod && prod.sizeStock && typeof prod.sizeStock === 'object' && Object.keys(prod.sizeStock).length > 0) {
+        return prod.sizeStock;
+      }
+      // Backward compatibility for legacy products
+      const map = {};
+      const legacySizes = Array.isArray(prod?.sizes) && prod.sizes.length ? prod.sizes : ['M', 'L', 'XL'];
+      const perSize = Math.max(0, Math.floor(Number(prod?.stock || 0) / legacySizes.length));
+      legacySizes.forEach(s => { map[s.trim()] = perSize; });
+      return map;
+    }
+
+    function getTotalProductStock(prod) {
+      const map = getProductSizeMap(prod);
+      return Object.values(map).reduce((sum, q) => sum + Math.max(0, Number(q || 0)), 0);
+    }
+
+    function parseSizeStockInput(str) {
+      const result = {};
+      str.split(',').forEach(part => {
+        const [sz, qty] = part.split(':').map(x => x.trim());
+        if (sz) result[sz] = Math.max(0, parseInt(qty, 10) || 0);
+      });
+      return result;
+    }
+
+    function formatSizeStockString(map) {
+      return Object.entries(map).map(([sz, qty]) => `${sz}: ${qty}`).join(', ');
+    }
+
+    // ==================== 3. REALTIME LISTENERS ====================
     onSnapshot(doc(db, 'settings', 'brand'), (snap) => {
       if (snap.exists()) {
         const data = snap.data();
-        // Migrate legacy single-number fields if paymentAccounts array is not set yet
         if (!Array.isArray(data.paymentAccounts)) {
           const migrated = [];
           if (data.bkash) migrated.push({ id: 'acc_bkash', method: 'bKash', label: 'Personal', number: data.bkash, active: true });
@@ -755,10 +906,18 @@
       document.getElementById('set-logo-url').value = brandSettings.logoUrl || '';
       document.getElementById('set-del-dhaka').value = brandSettings.delDhaka ?? 60;
       document.getElementById('set-del-outside').value = brandSettings.delOutside ?? 120;
+      document.getElementById('set-advance-mode').value = brandSettings.advanceMode || 'delivery_only';
+      document.getElementById('set-fixed-advance').value = brandSettings.fixedAdvanceAmount ?? 150;
+      toggleFixedAdvanceInput();
 
       renderAdminPaymentAccounts();
       renderCheckoutPaymentOptions();
     }
+
+    window.toggleFixedAdvanceInput = () => {
+      const mode = document.getElementById('set-advance-mode').value;
+      document.getElementById('fixed-advance-wrapper').classList.toggle('hidden', mode !== 'fixed_amount');
+    };
 
     onSnapshot(collection(db, 'products'), async (snapshot) => {
       if (snapshot.empty && !window._seededDemo) {
@@ -767,6 +926,7 @@
         return;
       }
       products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderDynamicCategories();
       renderProducts();
       renderAdminProducts();
       updateAdminStats();
@@ -778,37 +938,37 @@
           title: 'Ivory Oxford Cotton Shirt',
           category: 'Shirts',
           price: 1650,
-          stock: 25,
-          sizes: ['S', 'M', 'L', 'XL'],
+          sizeStock: { S: 6, M: 10, L: 8, XL: 4 },
+          requireFullPayment: false,
           image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80',
-          desc: 'Crafted from 100% breathable organic Oxford cotton with a soft matte finish. Tailored in a refined modern-regular silhouette with genuine shell buttons and reinforced collar stays.'
+          desc: 'Crafted from 100% breathable organic Oxford cotton with a soft matte finish. Tailored in a refined modern-regular silhouette.'
         },
         {
           title: 'Charcoal Tailored Linen Panjabi',
           category: 'Panjabi',
           price: 2450,
-          stock: 18,
-          sizes: ['M', 'L', 'XL', 'XXL'],
+          sizeStock: { M: 7, L: 6, XL: 4, XXL: 2 },
+          requireFullPayment: false,
           image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80',
-          desc: 'Minimalist concealed placket detailing in a lightweight handloom cotton-linen weave. Designed for all-day airflow and understated festive elegance.'
+          desc: 'Minimalist concealed placket detailing in a lightweight handloom cotton-linen weave.'
         },
         {
           title: 'Heavyweight Supima Crew Tee',
           category: 'T-Shirts',
           price: 950,
-          stock: 40,
-          sizes: ['S', 'M', 'L', 'XL'],
+          sizeStock: { S: 12, M: 15, L: 10, XL: 5 },
+          requireFullPayment: false,
           image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80',
-          desc: '220 GSM combed long-staple cotton jersey with a structured ribbed neckline and relaxed drape. Pre-shrunk and enzyme-washed for lasting softness.'
+          desc: '220 GSM combed long-staple cotton jersey with a structured ribbed neckline and relaxed drape.'
         },
         {
           title: 'Sandstone Pleated Chino Trouser',
           category: 'Trousers',
           price: 1890,
-          stock: 22,
-          sizes: ['30', '32', '34', '36'],
+          sizeStock: { '30': 5, '32': 8, '34': 6, '36': 3 },
+          requireFullPayment: false,
           image: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=800&q=80',
-          desc: 'Classic tapered silhouette crafted from high-density stretch cotton twill. Features French bearer button closure and deep welt pockets.'
+          desc: 'Classic tapered silhouette crafted from high-density stretch cotton twill.'
         }
       ];
       for (const item of starters) {
@@ -833,7 +993,12 @@
       runAutoReconciliation();
     });
 
-    // ==================== 2. AUTO SEND MONEY VERIFICATION ENGINE ====================
+    onSnapshot(collection(db, 'moderators'), (snapshot) => {
+      moderators = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderModeratorsTable();
+    });
+
+    // ==================== 4. SMART AUTO-RECONCILIATION (Underpay / Exact / Overpay Adjustment) ====================
     function parseSmsData(sms) {
       let trxId = (sms.trxId || sms.trxid || '').toString().trim().toUpperCase();
       let amount = Number(sms.amount || 0);
@@ -865,41 +1030,85 @@
         const orderTrx = order.trxId.trim().toUpperCase();
         const matchedSms = smsLogs.find(sms => {
           if (sms.used) return false;
-          const parsed = parseSmsData(sms);
-          return parsed.trxId === orderTrx && parsed.amount >= Number(order.total);
+          return parseSmsData(sms).trxId === orderTrx;
         });
 
         if (matchedSms) {
-          try {
-            await updateDoc(doc(db, 'orders', order.id), {
-              status: 'Confirmed',
-              verifiedBy: 'Auto-SMS Webhook',
-              verifiedAt: Date.now()
-            });
-            await updateDoc(doc(db, 'incoming_sms', matchedSms.id), {
-              used: true,
-              matchedOrderId: order.orderCode || order.id
-            });
-            showToast(`Order ${order.orderCode} Auto-Confirmed via TrxID ${orderTrx}!`);
-          } catch (err) {
-            console.error('Auto-reconcile error:', err);
+          const parsed = parseSmsData(matchedSms);
+          const paidAmt = parsed.amount;
+          const requiredAdv = Number(order.requiredAdvance ?? order.total);
+          const grandTotal = Number(order.total);
+
+          if (paidAmt >= requiredAdv) {
+            // Exact or Overpayment -> Auto-Confirm & Recalculate COD Due
+            const newCodDue = Math.max(0, grandTotal - paidAmt);
+            try {
+              await updateDoc(doc(db, 'orders', order.id), {
+                status: 'Confirmed',
+                paidAmount: paidAmt,
+                codDue: newCodDue,
+                verifiedBy: paidAmt > requiredAdv
+                  ? `Auto-SMS Verified (৳${paidAmt - requiredAdv} extra adjusted from COD)`
+                  : 'Auto-SMS Verified',
+                verifiedAt: Date.now()
+              });
+              await updateDoc(doc(db, 'incoming_sms', matchedSms.id), {
+                used: true,
+                matchedOrderId: order.orderCode || order.id
+              });
+              showToast(`Order ${order.orderCode} Auto-Confirmed (Paid ৳${paidAmt}, COD Due ৳${newCodDue})`);
+            } catch (err) {
+              console.error('Auto-reconcile error:', err);
+            }
+          } else {
+            // Underpayment -> Do NOT auto-accept, flag for Admin/Moderator follow-up
+            if (!order.underpaidFlag) {
+              await updateDoc(doc(db, 'orders', order.id), {
+                paidAmount: paidAmt,
+                underpaidFlag: true,
+                verifiedBy: `Underpaid: Received ৳${paidAmt} of ৳${requiredAdv} required`
+              });
+            }
           }
         }
       }
     }
 
-    // ==================== 3. STOREFRONT & PRODUCT DETAILS MODAL ====================
+    // ==================== 5. DYNAMIC CATEGORIES & STOREFRONT RENDERING ====================
+    function renderDynamicCategories() {
+      const defaults = ['Shirts', 'Panjabi', 'T-Shirts', 'Trousers', 'Accessories'];
+      const productCats = products.map(p => (p.category || '').trim()).filter(Boolean);
+      const uniqueCats = Array.from(new Set([...defaults, ...productCats]));
+
+      // Populate datalist in Admin Product Form
+      const datalist = document.getElementById('category-datalist');
+      if (datalist) {
+        datalist.innerHTML = uniqueCats.map(c => `<option value="${c}">`).join('');
+      }
+
+      // Populate Storefront Filter Pills
+      const filterBar = document.getElementById('category-filters');
+      const allCats = ['All', ...uniqueCats];
+      if (!allCats.includes(currentCategory)) currentCategory = 'All';
+
+      filterBar.innerHTML = allCats.map(cat => {
+        const isActive = currentCategory === cat;
+        return `
+          <button onclick="setCategoryFilter('${cat.replace(/'/g, "\\'")}')"
+            class="px-4 py-1.5 text-xs uppercase tracking-wider font-medium border whitespace-nowrap transition ${
+              isActive
+                ? 'border-charcoal bg-charcoal text-ivory'
+                : 'border-stoneLine text-mutedInk hover:border-charcoal hover:text-charcoal'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
     window.setCategoryFilter = (cat) => {
       currentCategory = cat;
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        if (btn.dataset.cat === cat) {
-          btn.classList.add('bg-charcoal', 'text-ivory', 'border-charcoal');
-          btn.classList.remove('text-mutedInk', 'border-stoneLine');
-        } else {
-          btn.classList.remove('bg-charcoal', 'text-ivory', 'border-charcoal');
-          btn.classList.add('text-mutedInk', 'border-stoneLine');
-        }
-      });
+      renderDynamicCategories();
       renderProducts();
     };
 
@@ -908,7 +1117,7 @@
       const search = (document.getElementById('search-input').value || '').toLowerCase();
 
       const filtered = products.filter(p => {
-        const matchCat = currentCategory === 'All' || p.category === currentCategory;
+        const matchCat = currentCategory === 'All' || (p.category || '').toLowerCase() === currentCategory.toLowerCase();
         const matchText = p.title.toLowerCase().includes(search) || (p.desc || '').toLowerCase().includes(search);
         return matchCat && matchText;
       });
@@ -919,8 +1128,11 @@
       }
 
       grid.innerHTML = filtered.map(p => {
-        const sizes = Array.isArray(p.sizes) ? p.sizes : ['M', 'L', 'XL'];
-        const outOfStock = Number(p.stock) <= 0;
+        const sizeMap = getProductSizeMap(p);
+        const totalStock = getTotalProductStock(p);
+        const outOfStock = totalStock <= 0;
+        const sizeEntries = Object.entries(sizeMap);
+
         return `
           <div class="group flex flex-col">
             <div onclick="openProductDetailModal('${p.id}')" class="cursor-pointer relative aspect-[3/4] bg-sand overflow-hidden border border-stoneLine/70">
@@ -943,7 +1155,9 @@
                 <div class="flex items-center justify-between mb-2">
                   <span class="font-semibold text-sm text-charcoal">৳${Number(p.price).toLocaleString()}</span>
                   <select id="size-select-${p.id}" class="bg-transparent border border-stoneLine text-xs px-2 py-1 focus:outline-none focus:border-charcoal">
-                    ${sizes.map(s => `<option value="${s.trim()}">${s.trim()}</option>`).join('')}
+                    ${sizeEntries.map(([sz, qty]) => `
+                      <option value="${sz}" ${qty <= 0 ? 'disabled' : ''}>${sz} ${qty <= 0 ? '(Out)' : `(${qty})`}</option>
+                    `).join('')}
                   </select>
                 </div>
                 <button onclick="addToCart('${p.id}')" ${outOfStock ? 'disabled' : ''}
@@ -957,41 +1171,55 @@
       }).join('');
     };
 
-    // Open Product Details Modal
+    // ==================== 6. PRODUCT DETAILS MODAL ====================
     window.openProductDetailModal = (productId) => {
       const prod = products.find(p => p.id === productId);
       if (!prod) return;
       activeDetailProduct = prod;
 
-      const sizes = Array.isArray(prod.sizes) && prod.sizes.length ? prod.sizes.map(s => s.trim()) : ['M', 'L', 'XL'];
-      activeDetailSize = sizes[0];
-      const outOfStock = Number(prod.stock) <= 0;
+      const sizeMap = getProductSizeMap(prod);
+      const totalStock = getTotalProductStock(prod);
+      const outOfStock = totalStock <= 0;
+      const availableEntry = Object.entries(sizeMap).find(([, q]) => q > 0);
+      activeDetailSize = availableEntry ? availableEntry[0] : Object.keys(sizeMap)[0] || 'M';
 
       document.getElementById('detail-img').src = prod.image;
       document.getElementById('detail-category').textContent = prod.category;
       document.getElementById('detail-title').textContent = prod.title;
       document.getElementById('detail-price').textContent = `৳${Number(prod.price).toLocaleString()}`;
       document.getElementById('detail-desc').textContent = prod.desc || 'Tailored with timeless precision in premium fabric.';
-      document.getElementById('detail-stock-badge').textContent = outOfStock ? 'Sold Out' : `In Stock (${prod.stock} pcs)`;
-      document.getElementById('detail-selected-size-label').textContent = activeDetailSize;
+      document.getElementById('detail-payment-note').classList.toggle('hidden', !prod.requireFullPayment);
 
-      document.getElementById('detail-add-btn').disabled = outOfStock;
-      document.getElementById('detail-buy-btn').disabled = outOfStock;
-
-      renderDetailSizeButtons(sizes);
+      updateDetailStockAndButtons();
+      renderDetailSizeButtons(sizeMap);
       document.getElementById('product-detail-modal').classList.remove('hidden');
     };
 
-    function renderDetailSizeButtons(sizes) {
+    function updateDetailStockAndButtons() {
+      if (!activeDetailProduct) return;
+      const sizeMap = getProductSizeMap(activeDetailProduct);
+      const szQty = Number(sizeMap[activeDetailSize] || 0);
+      document.getElementById('detail-selected-size-label').textContent = `${activeDetailSize} (${szQty} left)`;
+      document.getElementById('detail-stock-badge').textContent = szQty > 0 ? `${szQty} in Stock` : 'Size Sold Out';
+      document.getElementById('detail-add-btn').disabled = szQty <= 0;
+      document.getElementById('detail-buy-btn').disabled = szQty <= 0;
+    }
+
+    function renderDetailSizeButtons(sizeMap) {
       const container = document.getElementById('detail-size-options');
-      container.innerHTML = sizes.map(sz => {
+      container.innerHTML = Object.entries(sizeMap).map(([sz, qty]) => {
         const isSelected = sz === activeDetailSize;
+        const isOut = qty <= 0;
         return `
           <button type="button" onclick="selectDetailSize('${sz}')"
             class="px-3.5 py-1.5 text-xs uppercase tracking-wider font-medium border transition ${
-              isSelected ? 'border-charcoal bg-charcoal text-ivory' : 'border-stoneLine bg-white/70 text-charcoal hover:border-charcoal'
+              isSelected
+                ? 'border-charcoal bg-charcoal text-ivory'
+                : isOut
+                  ? 'border-stoneLine bg-sand/50 text-mutedInk/50 line-through'
+                  : 'border-stoneLine bg-white/70 text-charcoal hover:border-charcoal'
             }">
-            ${sz}
+            ${sz} <span class="text-[10px] opacity-75">(${qty})</span>
           </button>
         `;
       }).join('');
@@ -999,9 +1227,9 @@
 
     window.selectDetailSize = (sz) => {
       activeDetailSize = sz;
-      document.getElementById('detail-selected-size-label').textContent = sz;
-      const sizes = Array.isArray(activeDetailProduct?.sizes) ? activeDetailProduct.sizes.map(s => s.trim()) : ['M', 'L', 'XL'];
-      renderDetailSizeButtons(sizes);
+      const sizeMap = getProductSizeMap(activeDetailProduct);
+      renderDetailSizeButtons(sizeMap);
+      updateDetailStockAndButtons();
     };
 
     window.closeProductDetailModal = () => {
@@ -1012,19 +1240,34 @@
       if (!activeDetailProduct) return;
       addToCart(activeDetailProduct.id, activeDetailSize, !instantCheckout);
       closeProductDetailModal();
-      if (instantCheckout) {
-        openCheckoutModal();
-      }
+      if (instantCheckout) openCheckoutModal();
     };
 
+    // ==================== 7. CART MANAGEMENT ====================
     window.addToCart = (productId, forcedSize = null, openDrawer = true) => {
       const prod = products.find(p => p.id === productId);
       if (!prod) return;
       const sizeEl = document.getElementById(`size-select-${productId}`);
       const selectedSize = forcedSize || (sizeEl ? sizeEl.value : 'M');
 
+      const sizeMap = getProductSizeMap(prod);
+      const maxAvail = Number(sizeMap[selectedSize] || 0);
+      if (maxAvail <= 0) {
+        showCustomDialog({
+          type: 'warning',
+          eyebrow: 'Out of Stock',
+          title: 'Size Unavailable',
+          htmlBody: `<p>Sorry, size <strong>${selectedSize}</strong> for <strong>${prod.title}</strong> is currently sold out. Please choose another available size.</p>`
+        });
+        return;
+      }
+
       const existing = cart.find(item => item.id === productId && item.size === selectedSize);
       if (existing) {
+        if (existing.qty + 1 > maxAvail) {
+          showToast(`Only ${maxAvail} pcs available in size ${selectedSize}`);
+          return;
+        }
         existing.qty += 1;
       } else {
         cart.push({
@@ -1033,7 +1276,8 @@
           price: Number(prod.price),
           image: prod.image,
           size: selectedSize,
-          qty: 1
+          qty: 1,
+          requireFullPayment: Boolean(prod.requireFullPayment)
         });
       }
       saveCart();
@@ -1042,8 +1286,16 @@
     };
 
     window.updateCartQty = (idx, delta) => {
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      const item = cart[idx];
+      const prod = products.find(p => p.id === item.id);
+      const maxAvail = prod ? Number(getProductSizeMap(prod)[item.size] || 99) : 99;
+
+      if (delta > 0 && item.qty + delta > maxAvail) {
+        showToast(`Maximum ${maxAvail} pcs available for size ${item.size}`);
+        return;
+      }
+      item.qty += delta;
+      if (item.qty <= 0) cart.splice(idx, 1);
       saveCart();
     };
 
@@ -1076,6 +1328,7 @@
           <div class="flex-grow">
             <h4 class="text-sm font-medium text-charcoal">${item.title}</h4>
             <p class="text-xs text-mutedInk mt-0.5">Size: ${item.size} • ৳${item.price.toLocaleString()}</p>
+            ${item.requireFullPayment ? `<span class="text-[10px] text-amber-800 bg-amber-50 px-1.5 py-0.5 border border-amber-200 inline-block mt-1">Full Advance Required</span>` : ''}
             <div class="flex items-center gap-3 mt-2">
               <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 border border-stoneLine text-xs flex items-center justify-center hover:border-charcoal">-</button>
               <span class="text-xs font-medium">${item.qty}</span>
@@ -1092,7 +1345,7 @@
       document.getElementById('cart-drawer').classList.toggle('hidden', !open);
     };
 
-    // ==================== 4. FLEXIBLE CHECKOUT & DUPLICATE-FREE ORDER SUBMISSION ====================
+    // ==================== 8. CHECKOUT & ADVANCE PAYMENT CALCULATION ====================
     function renderCheckoutPaymentOptions() {
       const container = document.getElementById('checkout-payment-options');
       const activeAccounts = (brandSettings.paymentAccounts || []).filter(acc => acc.active);
@@ -1152,8 +1405,32 @@
       const zone = document.getElementById('cust-zone').value;
       const shipping = zone === 'dhaka' ? Number(brandSettings.delDhaka) : Number(brandSettings.delOutside);
       const grandTotal = subtotal + shipping;
-      document.getElementById('checkout-total-display').textContent = `৳${grandTotal.toLocaleString()} (incl. ৳${shipping} delivery)`;
-      return { subtotal, shipping, grandTotal };
+
+      // Determine Required Advance Payment
+      const hasFullPayItem = cart.some(i => i.requireFullPayment || products.find(p => p.id === i.id)?.requireFullPayment);
+      const mode = brandSettings.advanceMode || 'delivery_only';
+      let requiredAdvance = shipping;
+      let reasonText = `Delivery charge (৳${shipping}) advance to confirm order`;
+
+      if (hasFullPayItem || mode === 'full_payment') {
+        requiredAdvance = grandTotal;
+        reasonText = hasFullPayItem
+          ? '100% Full advance payment required for selected item(s)'
+          : '100% Full advance payment required';
+      } else if (mode === 'fixed_amount') {
+        requiredAdvance = Math.min(grandTotal, Number(brandSettings.fixedAdvanceAmount || 150));
+        reasonText = `Minimum ৳${requiredAdvance} booking advance required`;
+      }
+
+      const codDue = Math.max(0, grandTotal - requiredAdvance);
+
+      document.getElementById('checkout-shipping-label').textContent = `৳${shipping}`;
+      document.getElementById('checkout-grand-total').textContent = `৳${grandTotal.toLocaleString()}`;
+      document.getElementById('checkout-min-pay-now').textContent = `৳${requiredAdvance.toLocaleString()}`;
+      document.getElementById('checkout-advance-reason').textContent = reasonText;
+      document.getElementById('checkout-cod-due').textContent = codDue > 0 ? `৳${codDue.toLocaleString()}` : '৳0 (Fully Paid)';
+
+      return { subtotal, shipping, grandTotal, requiredAdvance, codDue };
     };
 
     window.copyPaymentNumber = () => {
@@ -1166,29 +1443,44 @@
       e.preventDefault();
       if (!cart.length) return;
       if (!selectedPaymentAccount) {
-        alert('Please select an active payment account.');
+        showCustomDialog({
+          type: 'error',
+          eyebrow: 'Payment Unavailable',
+          title: 'No Active Payment Account',
+          htmlBody: `<p>Please contact store support—no active mobile banking account is currently enabled.</p>`
+        });
         return;
       }
 
       const trxId = document.getElementById('pay-trxid').value.trim().toUpperCase();
       if (trxId.length < 5) {
-        alert('Please enter a valid Transaction ID (TrxID).');
+        showCustomDialog({
+          type: 'warning',
+          eyebrow: 'Invalid Input',
+          title: 'Check Transaction ID',
+          htmlBody: `<p>Please enter a valid Transaction ID (TrxID) from your Send Money confirmation SMS.</p>`
+        });
         return;
       }
 
-      // STRICT DUPLICATE TrxID BLOCKING
+      // STRICT DUPLICATE TrxID CHECK WITH CLASSIC MODAL
       const duplicateInOrders = orders.some(o =>
-        o.trxId &&
-        o.trxId.trim().toUpperCase() === trxId &&
-        o.status !== 'Cancelled'
+        o.trxId && o.trxId.trim().toUpperCase() === trxId && o.status !== 'Cancelled'
       );
       const duplicateInUsedSms = smsLogs.some(s =>
-        s.used === true &&
-        parseSmsData(s).trxId === trxId
+        s.used === true && parseSmsData(s).trxId === trxId
       );
 
       if (duplicateInOrders || duplicateInUsedSms) {
-        alert(`⚠️ Duplicate Transaction ID!\n\nTrxID "${trxId}" has already been used for a previous order. Please send a new payment and enter the new TrxID.`);
+        showCustomDialog({
+          type: 'error',
+          eyebrow: 'Duplicate Transaction ID',
+          title: 'TrxID Already Used',
+          htmlBody: `
+            <p>The Transaction ID <strong class="font-mono text-charcoal">${trxId}</strong> has already been claimed for a previous order.</p>
+            <p>Please complete a fresh Send Money transaction and enter the new TrxID to confirm your order.</p>
+          `
+        });
         return;
       }
 
@@ -1196,21 +1488,34 @@
       btn.disabled = true;
       btn.textContent = 'Verifying Payment...';
 
-      const { subtotal, shipping, grandTotal } = updateCheckoutTotals();
+      const { subtotal, shipping, grandTotal, requiredAdvance, codDue } = updateCheckoutTotals();
       const methodLabel = `${selectedPaymentAccount.method}${selectedPaymentAccount.label ? ' (' + selectedPaymentAccount.label + ')' : ''}`;
       const orderCode = 'UV-' + Math.floor(100000 + Math.random() * 900000);
 
       let initialStatus = 'Pending Verification';
       let verifiedBy = '';
+      let paidAmount = 0;
+      let finalCodDue = codDue;
+      let underpaidFlag = false;
+
       const matchedSms = smsLogs.find(sms => {
         if (sms.used) return false;
-        const parsed = parseSmsData(sms);
-        return parsed.trxId === trxId && parsed.amount >= grandTotal;
+        return parseSmsData(sms).trxId === trxId;
       });
 
       if (matchedSms) {
-        initialStatus = 'Confirmed';
-        verifiedBy = 'Instant Auto-SMS Match';
+        const parsed = parseSmsData(matchedSms);
+        paidAmount = parsed.amount;
+        if (paidAmount >= requiredAdvance) {
+          initialStatus = 'Confirmed';
+          finalCodDue = Math.max(0, grandTotal - paidAmount);
+          verifiedBy = paidAmount > requiredAdvance
+            ? `Instant Auto-SMS (৳${paidAmount - requiredAdvance} extra adjusted from COD)`
+            : 'Instant Auto-SMS Match';
+        } else {
+          underpaidFlag = true;
+          verifiedBy = `Underpaid: Received ৳${paidAmount} of ৳${requiredAdvance} required`;
+        }
       }
 
       const orderPayload = {
@@ -1223,6 +1528,10 @@
         subtotal,
         shipping,
         total: grandTotal,
+        requiredAdvance,
+        paidAmount,
+        codDue: finalCodDue,
+        underpaidFlag,
         paymentMethod: methodLabel,
         paidToNumber: selectedPaymentAccount.number,
         senderNumber: document.getElementById('pay-sender').value.trim(),
@@ -1234,18 +1543,20 @@
 
       try {
         await addDoc(collection(db, 'orders'), orderPayload);
-        if (matchedSms) {
+        if (matchedSms && initialStatus === 'Confirmed') {
           await updateDoc(doc(db, 'incoming_sms', matchedSms.id), {
             used: true,
             matchedOrderId: orderCode
           });
         }
 
+        // Deduct Size-Specific Stock
         for (const item of cart) {
           const prod = products.find(p => p.id === item.id);
           if (prod) {
-            const newStock = Math.max(0, Number(prod.stock) - item.qty);
-            await updateDoc(doc(db, 'products', prod.id), { stock: newStock });
+            const sizeMap = { ...getProductSizeMap(prod) };
+            sizeMap[item.size] = Math.max(0, Number(sizeMap[item.size] || 0) - item.qty);
+            await updateDoc(doc(db, 'products', prod.id), { sizeStock: sizeMap });
           }
         }
 
@@ -1254,20 +1565,63 @@
         closeCheckoutModal();
         document.getElementById('checkout-form').reset();
 
-        alert(
-          initialStatus === 'Confirmed'
-            ? `✅ Payment Verified Automatically!\n\nOrder ID: ${orderCode}\nStatus: CONFIRMED\nThank you for shopping with ${brandSettings.brandName}!`
-            : `🕒 Order Submitted!\n\nOrder ID: ${orderCode}\nStatus: Pending SMS Verification\nYour order will auto-confirm as soon as our system receives your ${selectedPaymentAccount.method} SMS (TrxID: ${trxId}).`
-        );
+        // Show Classic Professional Receipt Dialog
+        if (initialStatus === 'Confirmed') {
+          showCustomDialog({
+            type: 'success',
+            eyebrow: 'Payment Verified Automatically',
+            title: 'Order Confirmed!',
+            htmlBody: `
+              <div class="flex justify-between"><span>Order ID:</span><strong class="font-mono text-charcoal">${orderCode}</strong></div>
+              <div class="flex justify-between"><span>Total Order Bill:</span><strong class="text-charcoal">৳${grandTotal.toLocaleString()}</strong></div>
+              <div class="flex justify-between"><span>Advance Paid (${selectedPaymentAccount.method}):</span><strong class="text-oliveBadge">৳${paidAmount.toLocaleString()}</strong></div>
+              <div class="flex justify-between border-t border-stoneLine pt-1.5 mt-1.5">
+                <span>Payable to Delivery Man:</span>
+                <strong class="text-charcoal text-base">৳${finalCodDue.toLocaleString()}</strong>
+              </div>
+              <p class="text-xs text-mutedInk pt-2">Thank you for shopping with <strong>${brandSettings.brandName}</strong>. You can track your parcel anytime using your mobile number.</p>
+            `
+          });
+        } else if (underpaidFlag) {
+          showCustomDialog({
+            type: 'warning',
+            eyebrow: 'Partial Payment Received',
+            title: 'Action Needed on Advance',
+            htmlBody: `
+              <div class="flex justify-between"><span>Order ID:</span><strong class="font-mono text-charcoal">${orderCode}</strong></div>
+              <div class="flex justify-between"><span>Required Advance:</span><strong class="text-charcoal">৳${requiredAdvance.toLocaleString()}</strong></div>
+              <div class="flex justify-between"><span>Received Amount:</span><strong class="text-amber-800">৳${paidAmount.toLocaleString()}</strong></div>
+              <p class="text-xs text-mutedInk pt-2">Your payment was less than the required advance. Our team will contact you shortly to adjust the remaining balance.</p>
+            `
+          });
+        } else {
+          showCustomDialog({
+            type: 'pending',
+            eyebrow: 'Order Received',
+            title: 'Awaiting SMS Confirmation',
+            htmlBody: `
+              <div class="flex justify-between"><span>Order ID:</span><strong class="font-mono text-charcoal">${orderCode}</strong></div>
+              <div class="flex justify-between"><span>TrxID Submitted:</span><strong class="font-mono text-charcoal">${trxId}</strong></div>
+              <div class="flex justify-between"><span>Required Advance:</span><strong class="text-charcoal">৳${requiredAdvance.toLocaleString()}</strong></div>
+              <div class="flex justify-between"><span>Est. Due on Delivery:</span><strong class="text-charcoal">৳${codDue.toLocaleString()}</strong></div>
+              <p class="text-xs text-mutedInk pt-2">Your order will automatically confirm as soon as our system receives your ${selectedPaymentAccount.method} SMS.</p>
+            `
+          });
+        }
       } catch (err) {
-        alert('Error placing order: ' + err.message);
+        showCustomDialog({
+          type: 'error',
+          eyebrow: 'Submission Error',
+          title: 'Could Not Place Order',
+          htmlBody: `<p>${err.message}</p>`
+        });
       } finally {
         btn.disabled = false;
         btn.textContent = 'Verify Payment & Place Order';
       }
     };
 
-    // ==================== 5. ORDER TRACKING (Mobile Number, Order ID, or TrxID) ====================
+    // ==================== 9. ORDER TRACKING (Mobile Number, Order ID, or TrxID) ====================
     window.openTrackOrderModal = () => {
       document.getElementById('track-modal').classList.remove('hidden');
       document.getElementById('track-result').innerHTML = '';
@@ -1305,6 +1659,8 @@
 
         const itemsText = (found.items || []).map(i => `${i.title} (${i.size}) ×${i.qty}`).join(', ');
         const dateStr = found.createdAt ? new Date(found.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+        const paidDisplay = found.paidAmount ? `৳${Number(found.paidAmount).toLocaleString()}` : `৳${Number(found.requiredAdvance || 0).toLocaleString()} (Pending)`;
+        const codDisplay = found.codDue !== undefined ? `৳${Number(found.codDue).toLocaleString()}` : '৳0';
 
         return `
           <div class="bg-sand/80 border border-stoneLine p-4 space-y-1.5">
@@ -1317,52 +1673,97 @@
             </div>
             <p class="text-xs text-mutedInk">Customer: <strong class="text-charcoal">${found.customerName}</strong> (${found.customerPhone})</p>
             <p class="text-xs text-charcoal">${itemsText}</p>
-            <p class="text-xs text-mutedInk">Payment: ${found.paymentMethod} • TrxID: <span class="font-mono text-charcoal">${found.trxId}</span></p>
-            <p class="text-xs text-mutedInk">Total Paid: <strong class="text-charcoal">৳${Number(found.total).toLocaleString()}</strong></p>
+            <div class="grid grid-cols-3 gap-2 bg-ivory border border-stoneLine p-2 text-[11px] mt-1">
+              <div><span class="text-mutedInk block">Total Bill</span><strong>৳${Number(found.total).toLocaleString()}</strong></div>
+              <div><span class="text-mutedInk block">Advance Paid</span><strong class="text-oliveBadge">${paidDisplay}</strong></div>
+              <div><span class="text-mutedInk block">COD Due</span><strong class="text-charcoal">${codDisplay}</strong></div>
+            </div>
             ${found.verifiedBy ? `<p class="text-[11px] text-oliveBadge font-medium">✓ ${found.verifiedBy}</p>` : ''}
           </div>
         `;
       }).join('');
     };
 
-    // ==================== 6. ADMIN AUTHENTICATION & PANEL ====================
+    // ==================== 10. SUPER ADMIN & MODERATOR AUTHENTICATION ====================
     onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      document.getElementById('admin-nav-label').textContent = user ? 'Dashboard' : 'Admin';
-      if (!user && !document.getElementById('admin-view').classList.contains('hidden')) {
-        switchMainView('store');
+      if (user) {
+        staffSession = { role: 'super', name: user.email };
+        applyRolePermissionsUI();
+      } else if (!staffSession || staffSession.role === 'super') {
+        staffSession = null;
+        document.getElementById('admin-nav-label').textContent = 'Admin';
+        if (!document.getElementById('admin-view').classList.contains('hidden')) {
+          switchMainView('store');
+        }
       }
     });
 
+    function applyRolePermissionsUI() {
+      if (!staffSession) return;
+      const isSuper = staffSession.role === 'super';
+      document.getElementById('admin-nav-label').textContent = isSuper ? 'Admin' : 'Moderator';
+      document.getElementById('role-badge').textContent = isSuper ? 'Super Admin' : `Moderator: ${staffSession.name}`;
+
+      document.querySelectorAll('.super-only').forEach(el => {
+        el.classList.toggle('hidden', !isSuper);
+      });
+      switchAdminTab('orders');
+    }
+
     window.handleAdminNavClick = () => {
-      if (currentUser) {
+      if (staffSession) {
         switchMainView('admin');
       } else {
         document.getElementById('admin-login-modal').classList.remove('hidden');
       }
     };
 
-    window.adminLogin = async (e) => {
+    window.handlePortalLogin = async (e) => {
       e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
+      const identifier = document.getElementById('login-identifier').value.trim();
       const pass = document.getElementById('login-password').value;
       const errEl = document.getElementById('login-error');
       errEl.classList.add('hidden');
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
+
+      // 1. Check if logging in as a Moderator (Username + Password)
+      const matchedMod = moderators.find(m =>
+        m.username.toLowerCase() === identifier.toLowerCase() && m.password === pass
+      );
+
+      if (matchedMod) {
+        staffSession = { role: 'moderator', name: matchedMod.name };
         document.getElementById('admin-login-modal').classList.add('hidden');
+        applyRolePermissionsUI();
         switchMainView('admin');
-        showToast('Welcome back, Admin');
-      } catch (err) {
-        errEl.textContent = 'Invalid admin credentials. Please check email/password.';
-        errEl.classList.remove('hidden');
+        showToast(`Signed in as Moderator (${matchedMod.name})`);
+        return;
       }
+
+      // 2. Otherwise attempt Firebase Super Admin Email/Password login
+      if (identifier.includes('@')) {
+        try {
+          await signInWithEmailAndPassword(auth, identifier, pass);
+          document.getElementById('admin-login-modal').classList.add('hidden');
+          switchMainView('admin');
+          showToast('Welcome back, Super Admin');
+          return;
+        } catch (err) {
+          // Fall through to error message
+        }
+      }
+
+      errEl.textContent = 'Invalid Admin email or Moderator username/password.';
+      errEl.classList.remove('hidden');
     };
 
     window.adminLogout = async () => {
-      await signOut(auth);
+      if (staffSession?.role === 'super') {
+        await signOut(auth);
+      }
+      staffSession = null;
+      document.getElementById('admin-nav-label').textContent = 'Admin';
       switchMainView('store');
-      showToast('Logged out from Admin');
+      showToast('Signed out from dashboard');
     };
 
     window.switchMainView = (view) => {
@@ -1372,9 +1773,15 @@
     };
 
     window.switchAdminTab = (tab) => {
-      ['orders', 'products', 'sms', 'settings'].forEach(t => {
-        document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+      // Block moderator from accessing super-only tabs
+      if (staffSession?.role !== 'super' && ['sms', 'moderators', 'settings'].includes(tab)) {
+        tab = 'orders';
+      }
+      ['orders', 'products', 'sms', 'moderators', 'settings'].forEach(t => {
+        const panel = document.getElementById(`admin-tab-${t}`);
         const btn = document.getElementById(`tab-btn-${t}`);
+        if (!panel || !btn) return;
+        panel.classList.toggle('hidden', t !== tab);
         if (t === tab) {
           btn.classList.add('border-charcoal', 'text-charcoal');
           btn.classList.remove('border-transparent', 'text-mutedInk');
@@ -1416,6 +1823,9 @@
             ? 'bg-amber-100 text-amber-800 border-amber-300'
             : 'bg-sand text-charcoal border-stoneLine';
 
+        const paidAmt = Number(o.paidAmount || 0);
+        const codDue = o.codDue !== undefined ? Number(o.codDue) : Math.max(0, Number(o.total) - paidAmt);
+
         return `
           <tr class="hover:bg-sand/30">
             <td class="p-3 align-top">
@@ -1427,19 +1837,22 @@
               <div class="text-[11px] text-mutedInk">${o.customerPhone}</div>
               <div class="text-[11px] text-mutedInk max-w-[180px] truncate" title="${o.address}">${o.address}</div>
             </td>
-            <td class="p-3 align-top text-xs max-w-[200px]">
+            <td class="p-3 align-top text-xs max-w-[220px]">
               <div>${itemsSummary}</div>
-              <div class="font-semibold mt-1">Total: ৳${Number(o.total).toLocaleString()}</div>
+              <div class="mt-1 text-[11px] text-mutedInk">
+                Bill: <strong class="text-charcoal">৳${Number(o.total).toLocaleString()}</strong> •
+                Paid: <strong class="text-oliveBadge">৳${paidAmt.toLocaleString()}</strong> •
+                COD Due: <strong class="text-charcoal">৳${codDue.toLocaleString()}</strong>
+              </div>
             </td>
             <td class="p-3 align-top text-xs">
               <span class="font-semibold">${o.paymentMethod}</span>
-              ${o.paidToNumber ? `<div class="text-[10px] text-mutedInk">To: ${o.paidToNumber}</div>` : ''}
               <div class="font-mono text-[11px] bg-sand px-1.5 py-0.5 inline-block mt-0.5 border border-stoneLine">${o.trxId}</div>
               <div class="text-[10px] text-mutedInk">From: ${o.senderNumber || '-'}</div>
             </td>
             <td class="p-3 align-top">
               <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 border font-semibold ${statusBadge}">${o.status}</span>
-              ${o.verifiedBy ? `<div class="text-[10px] text-oliveBadge mt-1">${o.verifiedBy}</div>` : ''}
+              ${o.verifiedBy ? `<div class="text-[10px] ${o.underpaidFlag ? 'text-amber-700' : 'text-oliveBadge'} mt-1">${o.verifiedBy}</div>` : ''}
             </td>
             <td class="p-3 align-top text-right">
               <select onchange="updateOrderStatus('${o.id}', this.value)" class="bg-ivory border border-stoneLine text-xs px-2 py-1">
@@ -1456,23 +1869,38 @@
     };
 
     window.updateOrderStatus = async (orderId, newStatus) => {
-      await updateDoc(doc(db, 'orders', orderId), {
+      const order = orders.find(o => o.id === orderId);
+      const updates = {
         status: newStatus,
-        verifiedBy: newStatus === 'Confirmed' ? 'Manual / Admin Confirmed' : ''
-      });
+        verifiedBy: newStatus === 'Confirmed' ? `Confirmed by ${staffSession?.name || 'Admin'}` : ''
+      };
+      // If manually confirmed without SMS amount recorded, assume requiredAdvance was paid
+      if (newStatus === 'Confirmed' && order && !order.paidAmount) {
+        const adv = Number(order.requiredAdvance ?? order.total);
+        updates.paidAmount = adv;
+        updates.codDue = Math.max(0, Number(order.total) - adv);
+        updates.underpaidFlag = false;
+      }
+      await updateDoc(doc(db, 'orders', orderId), updates);
       showToast(`Order marked as ${newStatus}`);
     };
 
-    // Admin Products CRUD
+    // ==================== 11. PRODUCTS & SIZE-WISE STOCK CRUD ====================
     window.saveProduct = async (e) => {
       e.preventDefault();
       const id = document.getElementById('prod-id').value;
+      const sizeStockMap = parseSizeStockInput(document.getElementById('prod-size-stock').value);
+      if (!Object.keys(sizeStockMap).length) {
+        showToast('Please enter at least one size and quantity (e.g. M: 5, L: 4)');
+        return;
+      }
+
       const payload = {
         title: document.getElementById('prod-title').value.trim(),
-        category: document.getElementById('prod-category').value,
+        category: document.getElementById('prod-category').value.trim(),
         price: Number(document.getElementById('prod-price').value),
-        stock: Number(document.getElementById('prod-stock').value),
-        sizes: document.getElementById('prod-sizes').value.split(',').map(s => s.trim()).filter(Boolean),
+        sizeStock: sizeStockMap,
+        requireFullPayment: document.getElementById('prod-require-full').checked,
         image: document.getElementById('prod-image').value.trim(),
         desc: document.getElementById('prod-desc').value.trim()
       };
@@ -1495,8 +1923,8 @@
       document.getElementById('prod-title').value = p.title;
       document.getElementById('prod-category').value = p.category;
       document.getElementById('prod-price').value = p.price;
-      document.getElementById('prod-stock').value = p.stock;
-      document.getElementById('prod-sizes').value = Array.isArray(p.sizes) ? p.sizes.join(', ') : p.sizes;
+      document.getElementById('prod-size-stock').value = formatSizeStockString(getProductSizeMap(p));
+      document.getElementById('prod-require-full').checked = Boolean(p.requireFullPayment);
       document.getElementById('prod-image').value = p.image;
       document.getElementById('prod-desc').value = p.desc || '';
       window.scrollTo({ top: 150, behavior: 'smooth' });
@@ -1511,30 +1939,93 @@
     window.resetProductForm = () => {
       document.getElementById('product-form').reset();
       document.getElementById('prod-id').value = '';
+      document.getElementById('prod-size-stock').value = 'M: 10, L: 8, XL: 5, XXL: 4';
       document.getElementById('product-form-title').textContent = 'Add New Garment / Product';
     };
 
     function renderAdminProducts() {
       const tbody = document.getElementById('admin-products-tbody');
-      tbody.innerHTML = products.map(p => `
+      tbody.innerHTML = products.map(p => {
+        const sizeMap = getProductSizeMap(p);
+        const badges = Object.entries(sizeMap).map(([sz, qty]) =>
+          `<span class="inline-block px-1.5 py-0.5 text-[11px] font-mono border mr-1 mb-1 ${qty > 0 ? 'bg-ivory border-stoneLine' : 'bg-red-50 border-red-200 text-red-700'}">${sz}:${qty}</span>`
+        ).join('');
+
+        return `
+          <tr>
+            <td class="p-3 flex items-center gap-3">
+              <img src="${p.image}" class="w-10 h-12 object-cover border border-stoneLine" />
+              <span class="font-medium text-xs">${p.title}</span>
+            </td>
+            <td class="p-3 text-xs text-mutedInk">${p.category}</td>
+            <td class="p-3 text-xs font-semibold">৳${Number(p.price).toLocaleString()}</td>
+            <td class="p-3 text-xs">${badges}</td>
+            <td class="p-3 text-xs">
+              ${p.requireFullPayment
+                ? `<span class="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 font-semibold">Full Advance</span>`
+                : `<span class="text-[11px] text-mutedInk">Store Default</span>`}
+            </td>
+            <td class="p-3 text-right space-x-2">
+              <button onclick="editProduct('${p.id}')" class="text-xs underline text-charcoal hover:text-accentGold">Edit</button>
+              <button onclick="deleteProduct('${p.id}')" class="text-xs underline text-red-700">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== 12. MODERATOR MANAGEMENT (Super Admin Only) ====================
+    window.addModerator = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('mod-name').value.trim();
+      const username = document.getElementById('mod-username').value.trim();
+      const password = document.getElementById('mod-password').value.trim();
+
+      if (moderators.some(m => m.username.toLowerCase() === username.toLowerCase())) {
+        showToast('Username already exists!');
+        return;
+      }
+
+      await addDoc(collection(db, 'moderators'), {
+        name,
+        username,
+        password,
+        createdAt: Date.now()
+      });
+
+      document.getElementById('mod-name').value = '';
+      document.getElementById('mod-username').value = '';
+      document.getElementById('mod-password').value = '';
+      showToast(`Moderator "${name}" added!`);
+    };
+
+    window.deleteModerator = async (id) => {
+      if (!confirm('Revoke this moderator’s access?')) return;
+      await deleteDoc(doc(db, 'moderators', id));
+      showToast('Moderator removed');
+    };
+
+    function renderModeratorsTable() {
+      const tbody = document.getElementById('admin-moderators-tbody');
+      if (!tbody) return;
+      if (!moderators.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-xs text-mutedInk">No moderators added yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = moderators.map(m => `
         <tr>
-          <td class="p-3 flex items-center gap-3">
-            <img src="${p.image}" class="w-10 h-12 object-cover border border-stoneLine" />
-            <span class="font-medium text-xs">${p.title}</span>
-          </td>
-          <td class="p-3 text-xs text-mutedInk">${p.category}</td>
-          <td class="p-3 text-xs font-semibold">৳${Number(p.price).toLocaleString()}</td>
-          <td class="p-3 text-xs">${p.stock} pcs</td>
-          <td class="p-3 text-xs text-mutedInk">${Array.isArray(p.sizes) ? p.sizes.join(', ') : p.sizes}</td>
-          <td class="p-3 text-right space-x-2">
-            <button onclick="editProduct('${p.id}')" class="text-xs underline text-charcoal hover:text-accentGold">Edit</button>
-            <button onclick="deleteProduct('${p.id}')" class="text-xs underline text-red-700">Delete</button>
+          <td class="p-3 text-xs font-semibold">${m.name}</td>
+          <td class="p-3 font-mono text-xs">${m.username}</td>
+          <td class="p-3 font-mono text-xs text-mutedInk">${m.password}</td>
+          <td class="p-3 text-[11px] text-oliveBadge">Orders + Products/Stock Only</td>
+          <td class="p-3 text-right">
+            <button onclick="deleteModerator('${m.id}')" class="text-xs underline text-red-700">Remove</button>
           </td>
         </tr>
       `).join('');
     }
 
-    // SMS Simulator & Logs
+    // ==================== 13. SMS SIMULATOR & PAYMENT ACCOUNTS ====================
     window.simulateIncomingSms = async (e) => {
       e.preventDefault();
       const provider = document.getElementById('sim-provider').value.trim();
@@ -1551,7 +2042,7 @@
 
       document.getElementById('sim-amount').value = '';
       document.getElementById('sim-trxid').value = '';
-      showToast(`Simulated ${provider} SMS (TrxID: ${trxId}) pushed!`);
+      showToast(`Simulated ${provider} SMS (৳${amount}, TrxID: ${trxId}) pushed!`);
     };
 
     function renderSmsLogs() {
@@ -1579,7 +2070,6 @@
       }).join('');
     }
 
-    // ==================== 7. FLEXIBLE PAYMENT ACCOUNTS MANAGEMENT ====================
     function renderAdminPaymentAccounts() {
       const tbody = document.getElementById('admin-payment-accounts-tbody');
       const accounts = brandSettings.paymentAccounts || [];
@@ -1650,10 +2140,12 @@
         tagline: document.getElementById('set-tagline').value.trim(),
         logoUrl: document.getElementById('set-logo-url').value.trim(),
         delDhaka: Number(document.getElementById('set-del-dhaka').value),
-        delOutside: Number(document.getElementById('set-del-outside').value)
+        delOutside: Number(document.getElementById('set-del-outside').value),
+        advanceMode: document.getElementById('set-advance-mode').value,
+        fixedAdvanceAmount: Number(document.getElementById('set-fixed-advance').value || 150)
       };
       await setDoc(doc(db, 'settings', 'brand'), newSettings, { merge: true });
-      showToast('Brand & delivery settings saved!');
+      showToast('Brand & advance payment rules saved!');
     };
 
     lucide.createIcons();
